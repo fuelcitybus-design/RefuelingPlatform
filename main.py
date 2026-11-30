@@ -1055,9 +1055,11 @@ global date_a
 global location_a
 global cartank_a
 global image_a
-
 global selected_option
-
+date_a = ""
+location_a = ""
+cartank_a = ""
+image_a = ""
 selected_option = ""
 
 def get_image_ids(date, location, car):
@@ -1338,9 +1340,13 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
     image_original_WM = f"{ROOT_FOLDER_WM}/{date}/{location}/{car}/{image}"
     image_new_N = f"{ROOT_FOLDER}/{date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
     image_new_WM = f"{ROOT_FOLDER_WM}/{date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
-
+    global date_a
+    global location_a
+    global cartank_a
+    global image_a
+    global selected_option
     if date_a != date and location_a != location and cartank_a != car and image_a != image and option != slected_option:
-        return f"⚠️警告：有更改，照片目標請確認"
+        return f"⚠️警告：有更改照片目標，請確認"
     
     if password_check(option, location,location_new,password_1,password_2) == False:
         if option == "調換照片":
