@@ -1239,7 +1239,7 @@ def delete_kudu_image(file_url):
 
 def password_check(option, location, location_new,password_1,password_2):
     print(
-                    f"{option},{location},{location_new},{password_1},{password_2}, {adjust_key[location]},{adjust_key[location_new]}",
+                    f"{option},{location},{location_new},{password_1},{password_2}, {adjust_key[location]}",
                     file=sys.stderr,
                     flush=True
                 )
