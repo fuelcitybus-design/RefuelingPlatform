@@ -1104,7 +1104,7 @@ def update_caradjust_dropdown(date, location):
     try:
         car_ids_list = get_caradjust_ids(date, location)
         if car_ids_list:
-            car_update = gr.update(choices=["請選擇"] + car_ids_list, value="請選擇")
+            car_update = gr.update(choices=["{請選擇}"] + car_ids_list, value="{請選擇}")
         else:
             car_update = gr.update(choices=["沒有記錄"], value="沒有記錄")
 
@@ -1119,7 +1119,7 @@ def update_image_dropdown(date, location, car):
     try:
         image_ids_list = get_image_ids(date, location, car)
         if image_ids_list:
-            image_update = gr.update(choices=["請選擇"] + image_ids_list, value="請選擇")                
+            image_update = gr.update(choices=["{請選擇}"] + image_ids_list, value="{請選擇}")                
         else:
             image_update = gr.update(choices=["沒有記錄"], value="沒有記錄")
 
@@ -2279,7 +2279,7 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
 
         
         # Module 3
-        with gr.Tab("修改(N/A)"):
+        with gr.Tab("修改"):
             with gr.Row():
                 date_picker = gr.DateTime(
                     label="日期", include_time=False,
