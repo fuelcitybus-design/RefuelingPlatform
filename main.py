@@ -1357,20 +1357,39 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
             return f"⚠️警告：非完整/無法調換照片: {date}/{location}/{car}/{image} & {date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
             
     elif option == "改數值":
-        value_tab = ""
         if "油車油錶前" in image:
             value_tab = "油車油錶前"
         elif "油車油錶後" in image:
             value_tab = "油車油錶後"
         else:
-            return "Error"
-        new_name = f"{value_tab}_{value_adjust}.jpg"
-        N_revalue = kudu_rename(image_original_N, new_name)
-        WM_revalue = kudu_rename(image_original_WM, new_name)
-        if N_revalue == True and WM_revalue == True:
-            return  f"✅成功更改數值: {date}/{location}/{car}/{new_name}"
-        else:
-            return f"⚠️警告：非完整/無法更改數值: {date}/{location}/{car}/{new_name}"
+            return "⚠️警告：此照片並非此修正方法適用對象"
+
+        value_text = str(value_adjust or "").strip()
+        if not value_text.isdigit():
+            return "⚠️警告：新油數必須是非負整數"
+
+        new_name = f"{value_tab}_{int(value_text)}.jpg"
+
+        # Avoid renaming a file onto itself (which could delete it).
+        if image.rsplit("/", 1)[-1] == new_name:
+            return f"ℹ️新油數與現有數值相同，無需修改：{new_name}"
+
+        normal_folder = image_original_N.rsplit("/", 1)[0]
+        watermarked_folder = image_original_WM.rsplit("/", 1)[0]
+
+        try:
+            if (
+                kudu_name_exists(normal_folder, new_name)
+                or kudu_name_exists(watermarked_folder, new_name)
+            ):
+                return f"⚠️警告：檔名 {new_name} 已存在，為避免覆蓋其他照片，未作修改"
+
+            # kudu_rename returns the destination URL on success, not True.
+            kudu_rename(image_original_N, new_name)
+            kudu_rename(image_original_WM, new_name)
+            return f"✅成功更改數值: {date}/{location}/{car}/{new_name}"
+        except requests.RequestException as exc:
+            return f"⚠️警告：更改數值失敗，請檢查原照片及目標檔名是否存在。({exc})"
         
     elif option == "刪除照片":
         N_delete = delete_kudu_image(image_original_N)
@@ -1481,6 +1500,24 @@ def kudu_list_files(root_url, location, pattern):
                 if location in parts:
                     matches.append(full_path)
     return matches
+
+def kudu_name_exists(folder_url, filename):
+    """Return whether an exact filename already exists in a Kudu folder."""
+    response = requests.get(
+        folder_url.rstrip("/") + "/",
+        auth=auth,
+        timeout=10,
+    )
+
+    if response.status_code == 404:
+        return False
+
+    response.raise_for_status()
+    return any(
+        item.get("name") == filename
+        and item.get("mime") != "inode/directory"
+        for item in response.json()
+    )
 
 def kudu_rename(file_url, new_name):
     # Download the file
