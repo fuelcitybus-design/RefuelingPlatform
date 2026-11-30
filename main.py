@@ -1283,6 +1283,11 @@ def password_check(option, location, location_new,password_1,password_2):
     
 
 def option_director(date, location, cartank, image, option):
+    global date_a
+    global location_a
+    global cartank_a
+    global image_a
+    global selected_option
     msg = ""
     selected_option = ""
     date_a = date
