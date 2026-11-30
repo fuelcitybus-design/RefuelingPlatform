@@ -1357,10 +1357,13 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
             return f"⚠️警告：非完整/無法調換照片: {date}/{location}/{car}/{image} & {date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
             
     elif option == "改數值":
-        try:
-            value_tab = image.rsplit(".", 1)[0].split("_", 1)[0]
-        except ValueError: 
-            value_tab = image.rsplit(".", 1)[0]
+        value_tab = ""
+        if "油車油錶前" in image:
+            value_tab = "油車油錶前"
+        elif "油車油錶後" in image:
+            value_tab = "油車油錶後"
+        else:
+            return "Error"
         new_name = f"{value_tab}_{value_adjust}.jpg"
         N_revalue = kudu_rename(image_original_N, new_name)
         WM_revalue = kudu_rename(image_original_WM, new_name)
