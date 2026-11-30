@@ -1392,15 +1392,35 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
             return f"⚠️警告：密碼錯誤"
     
     if option == "調換照片":
-        target_filename_N = find_storage_image_filename(
-            ROOT_FOLDER, date_new, location_new, car_new, tank_new, image_new
-        )
-        target_filename_WM = find_storage_image_filename(
-            ROOT_FOLDER_WM, date_new, location_new, car_new, tank_new, image_new
+        target_marker = next(
+            (
+                marker for marker in ("油車油錶前", "油車油錶後")
+                if marker in (image_new or "")
+            ),
+            None,
         )
 
-        if not target_filename_N or not target_filename_WM:
-            return f"⚠️警告：在目標資料夾找不到包含「{image_new}」的照片，未進行調換"
+        if target_marker:
+            # Use the actual stored variant if present; otherwise use a
+            # canonical filename so the swap can move the source into place.
+            target_filename_N = (
+                find_storage_image_filename(
+                    ROOT_FOLDER, date_new, location_new, car_new, tank_new, image_new
+                )
+                or f"{target_marker}.jpg"
+            )
+            target_filename_WM = (
+                find_storage_image_filename(
+                    ROOT_FOLDER_WM, date_new, location_new, car_new, tank_new, image_new
+                )
+                or f"{target_marker}.jpg"
+            )
+        else:
+            target_filename_N = image_new
+            target_filename_WM = image_new
+            if not image_new.lower().endswith((".jpg", ".jpeg")):
+                target_filename_N += ".jpg"
+                target_filename_WM += ".jpg"
 
         image_new_N = (
             f"{ROOT_FOLDER}/{date_new}/{location_new}/"
