@@ -1152,26 +1152,27 @@ def update_preview(date, location, car, image):
         return []
 
 def update_gallery_newPreview(date, location, car, tank, image):
-    filename = f"{image}.jpg"
     try:
         date_str = datetime.fromtimestamp(date).strftime('%Y-%m-%d')
+        filename = find_storage_image_filename(
+            ROOT_FOLDER_WM, date_str, location, car, tank, image
+        )
+        if not filename:
+            return []
+
         url = f"{ROOT_FOLDER_WM}/{date_str}/{location}/{car}_{tank}/{filename}"
-        print(
-                    url,
-                    file=sys.stderr,
-                    flush=True
-                )
         response = requests.get(url, auth=auth, timeout=10)
-        if response.status_code == 200:
-            os.makedirs("kudu_cache", exist_ok=True)
-            local_cache_path = os.path.join("kudu_cache", filename)
-            with open(local_cache_path, "wb") as f:
-                f.write(response.content)
-            return [local_cache_path]  # For Gallery
-        return []
+        if response.status_code != 200:
+            return []
+
+        os.makedirs("kudu_cache", exist_ok=True)
+        local_cache_path = os.path.join("kudu_cache", filename)
+        with open(local_cache_path, "wb") as f:
+            f.write(response.content)
+        return [local_cache_path]
     except Exception as e:
         print(f"Preview Error: {e}")
-        return None
+        return []
 
 
 def kudu_swap_images(source_url, destination_url, timeout=15):
@@ -1244,6 +1245,37 @@ def delete_kudu_image(file_url):
     except requests.RequestException as exc:
         print(f"Failed to delete {file_url}: {exc}")
         return False
+
+
+def find_storage_image_filename(root_folder, date_str, location, car, tank, image):
+    """Resolve a meter-image category to an existing filename in storage."""
+    meter_names = ("油車油錶前", "油車油錶後")
+    marker = next((name for name in meter_names if name in (image or "")), None)
+
+    if marker is None:
+        return image if image and image.lower().endswith((".jpg", ".jpeg")) else f"{image}.jpg"
+
+    folder_url = f"{root_folder}/{date_str}/{location}/{car}_{tank}/"
+    status, items = http_get_json(folder_url)
+
+    if status not in (200, 201) or not items:
+        return None
+
+    candidates = [
+        item.get("name", "")
+        for item in items
+        if item.get("mime") != "inode/directory"
+        and marker in item.get("name", "")
+        and item.get("name", "").lower().endswith((".jpg", ".jpeg"))
+    ]
+
+    if not candidates:
+        return None
+
+    # Prefer the canonical filename, then any matching stored variant.
+    candidates.sort(key=lambda name: (name != f"{marker}.jpg", name))
+    return candidates[0]
+    
 
 def password_check(option, location, location_new,password_1,password_2):
     print(
@@ -1360,6 +1392,25 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
             return f"⚠️警告：密碼錯誤"
     
     if option == "調換照片":
+        target_filename_N = find_storage_image_filename(
+            ROOT_FOLDER, date_new, location_new, car_new, tank_new, image_new
+        )
+        target_filename_WM = find_storage_image_filename(
+            ROOT_FOLDER_WM, date_new, location_new, car_new, tank_new, image_new
+        )
+
+        if not target_filename_N or not target_filename_WM:
+            return f"⚠️警告：在目標資料夾找不到包含「{image_new}」的照片，未進行調換"
+
+        image_new_N = (
+            f"{ROOT_FOLDER}/{date_new}/{location_new}/"
+            f"{car_new}_{tank_new}/{target_filename_N}"
+        )
+        image_new_WM = (
+            f"{ROOT_FOLDER_WM}/{date_new}/{location_new}/"
+            f"{car_new}_{tank_new}/{target_filename_WM}"
+        )
+
         N_swap = kudu_swap_images(image_original_N, image_new_N)
         WM_swap = kudu_swap_images(image_original_WM, image_new_WM)
         file_list = [image_original_N, image_new_N, image_original_WM, image_new_WM]
