@@ -1051,7 +1051,13 @@ def clear_tanks():
 
 
 ###Module 3: Adjustor
+global date_a
+global location_a
+global cartank_a
+global image_a
+
 global selected_option
+
 selected_option = ""
 
 def get_image_ids(date, location, car):
@@ -1277,6 +1283,10 @@ def password_check(option, location, location_new,password_1,password_2):
 def option_director(date, location, cartank, image, option):
     msg = ""
     selected_option = ""
+    date_a = date
+    location_a = location
+    cartank_a = cartank
+    image_a = image
     vis_toggle = [0,0,0,0,0,0,0,0,0,0]
     if image == None or image == "沒有記錄":
         msg = "⚠️警告：請選擇有效照片"
