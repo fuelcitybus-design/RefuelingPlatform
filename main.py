@@ -1239,7 +1239,7 @@ def delete_kudu_image(file_url):
 
 def password_check(option, location, location_new,password_1,password_2):
     if option == "調換照片":
-        if location != location_new:
+        if location != location_new and lcoation_new != "{請選擇}":
             if password_1 != adjust_key[location]:
                 return False
             if password_2 != adjust_key[location_new]:
@@ -2190,16 +2190,16 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
             with gr.Row():
                  value_adjust = gr.Textbox(value=None, label=f"改數值", visible=False, elem_id = "value_adjust")
             with gr.Row():
-                 password_1 = gr.Textbox(value=None, label=f"廠專屬密碼", visible=False, elem_id = "password_1")
+                 password_1 = gr.Textbox(value=None, label=f"廠專屬密碼(上)", visible=False, elem_id = "password_1")
             with gr.Row():
-                 password_2 = gr.Textbox(value=None, label=f"廠專屬密碼", visible=False, elem_id = "password_2")
+                 password_2 = gr.Textbox(value=None, label=f"廠專屬密碼(下)", visible=False, elem_id = "password_2")
             with gr.Row():
                 confirmReal_btn = gr.Button(
                     value = "✅確認修改",
                     visible=False
                 )
 
-            adjust_message = gr.Textbox("ℹ️選擇照片詳情及修改方法。", label="Adjust Summary", interactive=False, lines=2)
+            adjust_message = gr.Textbox("ℹ️選擇照片詳情及修改方法。\nℹ️轉用修改方法建議先重載一次網站。", label="Adjust Summary", interactive=False, lines=2)
 
             confirm_btn.click(
                 fn=option_director,
