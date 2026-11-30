@@ -1323,7 +1323,7 @@ def option_director(date, location, cartank, image, option):
 
 def adjust_execute(date, location, car, image, date_new, location_new, car_new, tank_new, image_new, value_adjust, password_1, password_2, option):
     date = datetime.fromtimestamp(date).strftime('%Y-%m-%d')
-    date_new = date_str = datetime.fromtimestamp(date_new).strftime('%Y-%m-%d')
+    date_new = = datetime.fromtimestamp(date_new).strftime('%Y-%m-%d')
     image_original_N = f"{ROOT_FOLDER}/{date}/{location}/{car}/{image}"
     image_original_WM = f"{ROOT_FOLDER_WM}/{date}/{location}/{car}/{image}"
     image_new_N = f"{ROOT_FOLDER}/{date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
@@ -1350,18 +1350,17 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
 
             if filename != canonical_name:
                 kudu_rename(item, canonical_name)
-        print(
-                    f"{N_swap}{WM_swap}",
-                    file=sys.stderr,
-                    flush=True
-                )
+        
         if N_swap == True and WM_swap == True:
             return  f"✅成功調換照片: {date}/{location}/{car}/{image} & {date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg\nℹ️若調換「油車油錶」請重新進行AI處理。"
         else:
             return f"⚠️警告：非完整/無法調換照片: {date}/{location}/{car}/{image} & {date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
             
     elif option == "改數值":
-        value_tab = image.rsplit(".", 1)[0].split("_", 1)[0]
+        try:
+            value_tab = image.rsplit(".", 1)[0].split("_", 1)[0]
+        except ValueError: 
+            value_tab = image.rsplit(".", 1)[0]
         new_name = f"{value_tab}_{value_adjust}.jpg"
         N_revalue = kudu_rename(image_original_N, new_name)
         WM_revalue = kudu_rename(image_original_WM, new_name)
