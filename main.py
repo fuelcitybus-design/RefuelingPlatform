@@ -1373,7 +1373,9 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
                 continue
 
             if filename != canonical_name:
-                kudu_rename(item, canonical_name)
+                folder_url = item.rsplit("/", 1)[0]
+                if kudu_name_exists(folder_url, filename):
+                    kudu_rename(item, canonical_name)
         
         if N_swap == True and WM_swap == True:
             return  f"✅成功調換照片: {date}/{location}/{car}/{image} & {date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg\nℹ️若調換「油車油錶」請重新進行AI處理。"
