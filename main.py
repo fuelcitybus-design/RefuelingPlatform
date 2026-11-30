@@ -1238,13 +1238,38 @@ def delete_kudu_image(file_url):
         return False
 
 def password_check(option, location, location_new,password_1,password_2):
+    print(
+                    f"{option},{location},{location_new},{password_1},{password_2}, {adjust_key[location]},{adjust_key[location_new]}",
+                    file=sys.stderr,
+                    flush=True
+                )
     if option == "調換照片":
         if location != location_new and location_new != "{請選擇}":
+            print(
+                    f"Hi",
+                    file=sys.stderr,
+                    flush=True
+                )
             if password_1 != adjust_key[location]:
+                print(
+                    f"FAH",
+                    file=sys.stderr,
+                    flush=True
+                )
                 return False
             if password_2 != adjust_key[location_new]:
+                print(
+                    f"DAMN",
+                    file=sys.stderr,
+                    flush=True
+                )
                 return False
     if password_1 != adjust_key[location]:
+        print(
+                    f"AH",
+                    file=sys.stderr,
+                    flush=True
+                )
         return False
     return True
     
