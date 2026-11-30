@@ -1239,7 +1239,7 @@ def delete_kudu_image(file_url):
 
 def password_check(option, location, location_new,password_1,password_2):
     if option == "調換照片":
-        if location != location_new and lcoation_new != "{請選擇}":
+        if location != location_new and location_new != "{請選擇}":
             if password_1 != adjust_key[location]:
                 return False
             if password_2 != adjust_key[location_new]:
