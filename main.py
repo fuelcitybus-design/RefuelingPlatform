@@ -1237,6 +1237,18 @@ def delete_kudu_image(file_url):
         print(f"Failed to delete {file_url}: {exc}")
         return False
 
+def password_check(option, location, location_new,password_1,password_2):
+    if option == "調換照片"
+        if location != location_new:
+            if password_1 != adjust_key[location]:
+                return False
+            if password_2 != adjust_key[location_new]:
+                return False
+    if password_1 != adjust_key[location]:
+        return False
+    return True
+    
+
 def option_director(date, location, cartank, image, option):
     msg = ""
     selected_option = ""
@@ -1250,6 +1262,7 @@ def option_director(date, location, cartank, image, option):
                 vis_toggle[i] = 1
             vis_toggle[7] = 1
             vis_toggle[8] = 1
+            vis_toggle[9] = 1
             msg = "ℹ️調換照片：選擇調換對象"
         elif option == "改數值":
             if not("油車油錶" in image):
@@ -1258,12 +1271,12 @@ def option_director(date, location, cartank, image, option):
                 selected_option = option
                 vis_toggle[6] = 1
                 vis_toggle[7] = 1
-                vis_toggle[8] = 1
+                vis_toggle[9] = 1
                 msg = "ℹ️改數值：輸入新油數"
         elif option == "刪除照片":
             selected_option = option
             vis_toggle[7] = 1
-            vis_toggle[8] = 1
+            vis_toggle[9] = 1
             msg = "ℹ️刪除照片：確認刪除這張相片？(按 確認修改)"
         else:
             selected_option = ""
@@ -1279,16 +1292,23 @@ def option_director(date, location, cartank, image, option):
             gr.update(visible=bool(vis_toggle[6])),
             gr.update(visible=bool(vis_toggle[7])),
             gr.update(visible=bool(vis_toggle[8])),
+            gr.update(visible=bool(vis_toggle[9])),
             msg
           )
 
-def adjust_execute(date, location, car, image, date_new, location_new, car_new, tank_new, image_new, value_adjust, password, option):
+def adjust_execute(date, location, car, image, date_new, location_new, car_new, tank_new, image_new, value_adjust, password_1, password_2, option):
     date = datetime.fromtimestamp(date).strftime('%Y-%m-%d')
     date_new = date_str = datetime.fromtimestamp(date_new).strftime('%Y-%m-%d')
     image_original_N = f"{ROOT_FOLDER}/{date}/{location}/{car}/{image}"
     image_original_WM = f"{ROOT_FOLDER_WM}/{date}/{location}/{car}/{image}"
     image_new_N = f"{ROOT_FOLDER}/{date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
     image_new_WM = f"{ROOT_FOLDER_WM}/{date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
+    
+    if password_check(option, location,location_new,password_1,password_2) == False:
+        if option == "調換照片":
+            return f"⚠️警告：密碼錯誤\nℹ️若選擇「調換照片」並要調換兩個廠之間的照片，請輸入兩組密碼，否則一組就可以"
+        else:
+            return f"⚠️警告：密碼錯誤"
     
     if option == "調換照片":
         N_swap = kudu_swap_images(image_original_N, image_new_N)
@@ -2170,7 +2190,9 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
             with gr.Row():
                  value_adjust = gr.Textbox(value=None, label=f"改數值", visible=False, elem_id = "value_adjust")
             with gr.Row():
-                 password = gr.Textbox(value=None, label=f"廠專屬密碼", visible=False, elem_id = "password")
+                 password_1 = gr.Textbox(value=None, label=f"廠專屬密碼", visible=False, elem_id = "password_1")
+            with gr.Row():
+                 password_2 = gr.Textbox(value=None, label=f"廠專屬密碼", visible=False, elem_id = "password_2")
             with gr.Row():
                 confirmReal_btn = gr.Button(
                     value = "✅確認修改",
@@ -2190,7 +2212,8 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
                     image_dropdown2_new,
                     gallery_newPreview,
                     value_adjust,
-                    password,
+                    password_1,
+                    password_2,
                     confirmReal_btn,
                     adjust_message
                 ]
@@ -2200,7 +2223,7 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
                 fn = adjust_execute,
                 inputs = [date_picker, location_dropdown2, car_dropdown2, image_dropdown2, 
                           date_picker_new, location_dropdown2_new, car_dropdown2_new, tank_dropdown2_new, image_dropdown2_new, 
-                          value_adjust,password,
+                          value_adjust, password_1, password_2,
                           option_dropdown2],
                 outputs = adjust_message
             )
