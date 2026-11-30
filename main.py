@@ -1238,7 +1238,7 @@ def delete_kudu_image(file_url):
         return False
 
 def password_check(option, location, location_new,password_1,password_2):
-    if option == "調換照片"
+    if option == "調換照片":
         if location != location_new:
             if password_1 != adjust_key[location]:
                 return False
