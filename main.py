@@ -1323,7 +1323,7 @@ def option_director(date, location, cartank, image, option):
 
 def adjust_execute(date, location, car, image, date_new, location_new, car_new, tank_new, image_new, value_adjust, password_1, password_2, option):
     date = datetime.fromtimestamp(date).strftime('%Y-%m-%d')
-    date_new = = datetime.fromtimestamp(date_new).strftime('%Y-%m-%d')
+    date_new = datetime.fromtimestamp(date_new).strftime('%Y-%m-%d')
     image_original_N = f"{ROOT_FOLDER}/{date}/{location}/{car}/{image}"
     image_original_WM = f"{ROOT_FOLDER_WM}/{date}/{location}/{car}/{image}"
     image_new_N = f"{ROOT_FOLDER}/{date_new}/{location_new}/{car_new}_{tank_new}/{image_new}.jpg"
