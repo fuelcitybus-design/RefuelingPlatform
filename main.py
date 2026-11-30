@@ -1345,7 +1345,7 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
     global cartank_a
     global image_a
     global selected_option
-    if date_a != date and location_a != location and cartank_a != car and image_a != image and option != slected_option:
+    if date_a != date and location_a != location and cartank_a != car and image_a != image and option != selected_option:
         return f"⚠️警告：有更改照片目標，請確認"
     
     if password_check(option, location,location_new,password_1,password_2) == False:
