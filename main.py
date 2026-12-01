@@ -252,18 +252,33 @@ def http_put_status(url, data=None, timeout=HTTP_TIMEOUT, attempts=2, session=No
 def prefer_back_camera():
     custom_html = """
     <script>
-    const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-
-    navigator.mediaDevices.getUserMedia = (constraints) => {
-      if (!constraints.video.facingMode) {
-        constraints.video.facingMode = { ideal: "environment" };
+    const originalGetUserMedia =
+      navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      const stream = await originalGetUserMedia(constraints);
+      const track = stream.getVideoTracks()[0];
+      const capabilities = track?.getCapabilities?.();
+    
+      if (capabilities?.zoom) {
+        const zoom = Math.max(
+          capabilities.zoom.min,
+          Math.min(1.0, capabilities.zoom.max)
+        );
+    
+        try {
+          await track.applyConstraints({ advanced: [{ zoom }] });
+        } catch (error) {
+          console.warn("Could not set camera zoom to 1×:", error);
+        }
       }
-      constraints.video.zoom = { ideal: 2.0 };
-
-      return originalGetUserMedia(constraints);
+    
+      return stream;
     };
 
+
     const TANK_DROPDOWN_IDS = ['tank_dropdown_uploader', 'tank_dropdown_history'];
+
 
     function isTankDropdownInput(el) {
       while (el && el !== document) {
