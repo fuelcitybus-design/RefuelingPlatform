@@ -252,37 +252,17 @@ def http_put_status(url, data=None, timeout=HTTP_TIMEOUT, attempts=2, session=No
 def prefer_back_camera():
     custom_html = """
     <script>
-    const originalGetUserMedia =
-      navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    
+    const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+
     navigator.mediaDevices.getUserMedia = (constraints) => {
-      if (!constraints?.video) {
-        return originalGetUserMedia(constraints);
+      if (!constraints.video.facingMode) {
+        constraints.video.facingMode = { exact: "environment" };
       }
-    
-      const video =
-        typeof constraints.video === "object"
-          ? { ...constraints.video }
-          : {};
-    
-      // Prefer the rear camera and request 1.0× directly.
-      video.facingMode = { ideal: "environment" };
-      video.zoom = { exact: 1.0 };
-    
-      const updatedConstraints = { ...constraints, video };
-    
-      return originalGetUserMedia(updatedConstraints).catch((error) => {
-        // Some browsers/cameras don't accept an exact 1.0× zoom constraint.
-        if (error.name !== "OverconstrainedError") {
-          throw error;
-        }
-    
-        return originalGetUserMedia({
-          ...updatedConstraints,
-          video: { ...video, zoom: { ideal: 1.0 } },
-        });
-      });
+      constraints.video.zoom = { ideal: 1.1 };
+
+      return originalGetUserMedia(constraints);
     };
+
 
 
     const TANK_DROPDOWN_IDS = ['tank_dropdown_uploader', 'tank_dropdown_history'];
