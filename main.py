@@ -258,9 +258,9 @@ def prefer_back_camera():
       if (!constraints.video.facingMode) {
         constraints.video.facingMode = { ideal: "environment" };
       }
-      constraints.video.advanced = [{ zoom: 1.0 }];
-      constraints.video.width = { exact: 400 };
-      constraints.video.height = { exact: 400 };
+      constraints.video.zoom = { ideal: 1.0 };
+      // constraints.video.width = { exact: 400 };
+      // constraints.video.height = { exact: 400 };
       return originalGetUserMedia(constraints);
     };
 
@@ -552,11 +552,15 @@ def save_images(location, car_id, tank_id, *images, request=None):
         for i, img in enumerate(images):
             if img is None:
                 continue
-
             tab_name = tab_names[i]
-
+            
             try:
-                jpeg_data, original_size, resized_size = prepare_upload_image(img)
+                if tab_name == "收據":
+                    jpeg_data, original_size, resized_size = prepare_upload_image(
+                        img, max_height=1600, quality=90
+                    )
+                else:
+                    jpeg_data, original_size, resized_size = prepare_upload_image(img)
 
                 print(
                     f"[{datetime.now().isoformat()}] "
