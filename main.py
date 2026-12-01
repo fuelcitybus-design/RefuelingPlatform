@@ -1688,8 +1688,8 @@ def analysis_rename(location, request: gr.Request, root_folder_O=ROOT_FOLDER):
         ocr_number = ocr_from_kudu(file_url)
         new_name = f"X_油車油錶前_{ocr_number}.jpg" if int(ocr_number) != 0 else f"油車油錶前_{ocr_number}.jpg"
         kudu_rename(file_url, new_name)
-        #file_url_WM = file_url.replace('/data/', '/data_WM/')
-        #kudu_rename(file_url_WM, new_name)
+        file_url_WM = file_url.replace('/data/', '/data_WM/')
+        kudu_rename(file_url_WM, new_name)
         num_analysis += 1
 
     # 油車後
@@ -1697,8 +1697,8 @@ def analysis_rename(location, request: gr.Request, root_folder_O=ROOT_FOLDER):
         ocr_number = ocr_from_kudu(file_url)
         new_name = f"X_油車油錶後_{ocr_number}.jpg" if int(ocr_number) < 6000 else f"油車油錶後_{ocr_number}.jpg"
         kudu_rename(file_url, new_name)
-        #file_url_WM = file_url.replace('/data/', '/data_WM/')
-        #kudu_rename(file_url_WM, new_name)
+        file_url_WM = file_url.replace('/data/', '/data_WM/')
+        kudu_rename(file_url_WM, new_name)
         num_analysis += 1
 
     # Collect abnormal entries
