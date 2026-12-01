@@ -252,9 +252,10 @@ def http_put_status(url, data=None, timeout=HTTP_TIMEOUT, attempts=2, session=No
 def prefer_back_camera():
     custom_html = """
     <script>
-    const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const originalGetUserMedia =
+      navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     
-    navigator.mediaDevices.getUserMedia = async (constraints) => {
+    navigator.mediaDevices.getUserMedia = (constraints) => {
       if (!constraints?.video) {
         return originalGetUserMedia(constraints);
       }
@@ -264,32 +265,23 @@ def prefer_back_camera():
           ? { ...constraints.video }
           : {};
     
-      // Prefer the outward-facing camera; don't let a pinned deviceId override it.
-      delete video.deviceId;
-      video.facingMode = { exact: "environment" };
+      // Prefer the rear camera and request 1.0× directly.
+      video.facingMode = { ideal: "environment" };
+      video.zoom = { exact: 1.0 };
     
-      const stream = await originalGetUserMedia({
-        ...constraints,
-        video,
-      });
+      const updatedConstraints = { ...constraints, video };
     
-      const track = stream.getVideoTracks()[0];
-      const capabilities = track?.getCapabilities?.();
-    
-      if (capabilities?.zoom) {
-        const zoom = Math.max(
-          capabilities.zoom.min,
-          Math.min(1.0, capabilities.zoom.max)
-        );
-    
-        try {
-          await track.applyConstraints({ advanced: [{ zoom }] });
-        } catch (error) {
-          console.warn("Could not set camera zoom to 1×:", error);
+      return originalGetUserMedia(updatedConstraints).catch((error) => {
+        // Some browsers/cameras don't accept an exact 1.0× zoom constraint.
+        if (error.name !== "OverconstrainedError") {
+          throw error;
         }
-      }
     
-      return stream;
+        return originalGetUserMedia({
+          ...updatedConstraints,
+          video: { ...video, zoom: { ideal: 1.0 } },
+        });
+      });
     };
 
 
