@@ -256,9 +256,9 @@ def prefer_back_camera():
 
     navigator.mediaDevices.getUserMedia = (constraints) => {
       if (!constraints.video.facingMode) {
-        constraints.video.facingMode = { exact: "environment" };
+        constraints.video.facingMode = { ideal: "environment" };
       }
-      constraints.video.zoom = { ideal: 1.1 };
+      constraints.video.zoom = { exact: 1.1 };
 
       return originalGetUserMedia(constraints);
     };
@@ -392,6 +392,10 @@ def prepare_upload_image(img, max_height=400, quality=75):
     Processing happens before the network upload so mobile devices
     do not retain large image buffers during network requests.
     """
+    if tab_name == "收據":
+        max_height=1600
+        quality=90
+    
     if not isinstance(img, PILImage.Image):
         img = PILImage.fromarray(np.asarray(img))
 
