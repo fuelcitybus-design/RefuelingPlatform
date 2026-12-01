@@ -252,11 +252,27 @@ def http_put_status(url, data=None, timeout=HTTP_TIMEOUT, attempts=2, session=No
 def prefer_back_camera():
     custom_html = """
     <script>
-    const originalGetUserMedia =
-      navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     
     navigator.mediaDevices.getUserMedia = async (constraints) => {
-      const stream = await originalGetUserMedia(constraints);
+      if (!constraints?.video) {
+        return originalGetUserMedia(constraints);
+      }
+    
+      const video =
+        typeof constraints.video === "object"
+          ? { ...constraints.video }
+          : {};
+    
+      // Prefer the outward-facing camera; don't let a pinned deviceId override it.
+      delete video.deviceId;
+      video.facingMode = { exact: "environment" };
+    
+      const stream = await originalGetUserMedia({
+        ...constraints,
+        video,
+      });
+    
       const track = stream.getVideoTracks()[0];
       const capabilities = track?.getCapabilities?.();
     
