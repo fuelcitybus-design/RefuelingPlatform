@@ -1474,6 +1474,8 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
             value_tab = "油車油錶前"
         elif "油車油錶後" in image:
             value_tab = "油車油錶後"
+        elif "收據" in image:
+            value_tab = "收據"
         else:
             return "⚠️警告：此照片並非此修正方法適用對象"
 
