@@ -1958,7 +1958,7 @@ def export(request: gr.Request, location, date):
                 f'=IFERROR(INDEX(RAW!$F:$F,'
                 f'MATCH(1,(RAW!$B:$B=$A{2+k})*(RAW!$C:$C={col_letter}$1),0)),0)'
             )
-
+            
             # 3. Assign it to the sheet as an ArrayFormula by passing the cell coordinate twice
             MAIN[cell_coord] = ArrayFormula(f"{cell_coord}:{cell_coord}", formula_string)
     
@@ -1974,8 +1974,15 @@ def export(request: gr.Request, location, date):
         row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
+
+        formula_string_R = (
+                f'=IFERROR(INDEX(RAW!$G:$G,'
+                f'MATCH(1,(RAW!$B:$B=$A{2+k})*(RAW!$C:$C={col_letter}$1),0)),0)'
+            )
+        MAIN.cell(row=row_no, column=Total_placecol).value = ArrayFormula(f"{row_no}:{Total_placecol}", formula_string_R)
         )
 
+    
     MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
     MAIN.cell(row=1, column=Total_placecol+3).value = "來油相差"
     for b in range(5):
@@ -2008,7 +2015,7 @@ def export(request: gr.Request, location, date):
         RAW.cell(row=2+i, column=1).value = i+1
         RAW.cell(row=2+i, column=6).value = f"=E{2+i}-D{2+i}"
 
-    for i in range(data_count):
+    for i in range(1, data_count+1):
         subfolder_name = subfolders[i]
         subfolder_name_WM = subfolders_WM[i]
         if "每日開油單" in subfolder_name:
