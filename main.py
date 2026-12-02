@@ -1355,7 +1355,7 @@ def option_director(date, location, cartank, image, option):
             vis_toggle[9] = 1
             msg = "ℹ️調換照片：選擇調換對象"
         elif option == "改數值":
-            if not("油車油錶" in image):
+            if not("油車油錶" in image or "收據" in image):
                 msg = "⚠️警告：此照片並非此修正方法適用對象"
             else:
                 selected_option = option
