@@ -1456,6 +1456,8 @@ def adjust_execute(date, location, car, image, date_new, location_new, car_new, 
                 canonical_name = "油車油錶前.jpg"
             elif "油車油錶後" in filename:
                 canonical_name = "油車油錶後.jpg"
+            elif "收據" in filename:
+                canonical_name = "收據.jpg"
             else:
                 continue
 
