@@ -1994,8 +1994,8 @@ def export(request: gr.Request, location, date):
     subfolders_WM = [item["name"] for item in items_WM if item.get("mime") == "inode/directory"]
     data_count = len(subfolders)
     data_count_WM = len(subfolders_WM)
-    for i in range(data_count):
-        MAIN.cell(row=10+10*(i), column=1).value = i+1
+    for i in range(1, data_count):
+        MAIN.cell(row=10*(i), column=1).value = i
         for j in range(len(tab_list_S[location])):
             MAIN.cell(row=10+10*i, column=2+3*j).value = tab_list_S[location][j]
         RAW.cell(row=2+i, column=1).value = i+1
