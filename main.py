@@ -1975,11 +1975,9 @@ def export(request: gr.Request, location, date):
         MAIN.cell(row=row_no, column=Total_placecol).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
 
-        formula_string_R = (
-                f'=IFERROR(INDEX(RAW!$G:$G,'
-                f'MATCH(1,(RAW!$B:$B=$A{2+k})*(RAW!$C:$C={col_letter}$1),0)),0)'
-            )
-        MAIN.cell(row=row_no, column=Total_placecol).value = ArrayFormula(f"{row_no}:{Total_placecol}", formula_string_R)
+        #formula_string_R = (
+
+        #MAIN.cell(row=row_no, column=Total_placecol).value = ArrayFormula(f"{row_no}:{Total_placecol}", formula_string_R)
         )
 
     
