@@ -529,6 +529,8 @@ def save_images(location, car_id, tank_id, *images, request=None):
                     detected_tabs_exist.append("油車油錶前")
                 if "油車油錶後" in name and "油車油錶後" not in detected_tabs_exist:
                     detected_tabs_exist.append("油車油錶後")
+                if "收據" in name and "收據" not in detected_tabs_exist:
+                    detected_tabs_exist.append("收據")
         location_required_tabs = tab_list_S.get(location, [])
         missing = [
                         tab
@@ -542,7 +544,7 @@ def save_images(location, car_id, tank_id, *images, request=None):
             elif car_id != "每日開油單" and missing:
                 return f"⚠️警告：沒有選擇任何照片\nℹ️此車已上傳總共{len(detected_tabs_exist)} 張照片\n⚠️請上傳{', '.join(missing)}."
             else:
-                return f"Why⚠️警告：沒有選擇任何照片\nℹ️此車已上傳總共{len(detected_tabs_exist)} 張照片，所需照片已全部上載。"
+                return f"⚠️警告：沒有選擇任何照片\nℹ️此車已上傳總共{len(detected_tabs_exist)} 張照片，所需照片已全部上載。"
 
         print(
             f"[{start_ts}] save_images START "
@@ -561,7 +563,7 @@ def save_images(location, car_id, tank_id, *images, request=None):
             tab_name = tab_names[i]
             
             try:
-                if tab_name == "收據":
+                if "收據" in tab_name:
                     jpeg_data, original_size, resized_size = prepare_upload_image(
                         img, max_height=1600, quality=90
                     )
@@ -620,6 +622,9 @@ def save_images(location, car_id, tank_id, *images, request=None):
 
                 if "油車油錶後" in name and "油車後" not in detected_tabs_exist:
                     detected_tabs_exist.append("油車油錶後")
+
+                if "收據" in name and "收據" not in detected_tabs_exist:
+                    detected_tabs_exist.append("收據")
 
         elif status == 404:
             created = False
@@ -802,6 +807,7 @@ def toggle_ui_components(location, car, tank):
         save_btn_update = gr.update(visible=True)
         prev_btn_update = gr.update(visible=True)
         next_btn_update = gr.update(visible=True)
+        receipt_input_update = gr.update(visible=True)
 
         #Reset selection to the first valid tab of the new location
         
@@ -828,7 +834,7 @@ def toggle_ui_components(location, car, tank):
         tabs_update = gr.update(selected=None)
         msg = "⚠️警告：確保已輸入地點，車號，缸號"
 
-    return [msg] + tab_updates + [save_btn_update, prev_btn_update, next_btn_update, tabs_update]
+    return [msg] + tab_updates + [save_btn_update, prev_btn_update, next_btn_update, tabs_update, receipt_input_update]
 
 def toggle_tabs(location, car, tank):
     active_tabs_local = tab_list_S.get(location, [])
@@ -2139,7 +2145,7 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
                 car_dropdown.change(fn=update_tank_dropdown,
                                          inputs=[location_dropdown, car_dropdown],
                                          outputs=tank_dropdown)
-
+            
             gr.Markdown("---")
                 
             with gr.Row(equal_height=True):
@@ -2181,6 +2187,8 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
 
             img_tabs.select(sync_tab_index, None, current)
 
+            receipt_input = gr.Textbox(value=None, label=f"收據數值", visible=False, elem_id = "receipt_input")
+            
             save_btn = gr.Button("✅儲存所有相片", variant="primary", size="lg", visible=False)
 
             output_text = gr.Textbox("ℹ️請先選擇地點、車號、缸號，然後按確認準備拍照。", label="狀態", lines=6)
@@ -2209,7 +2217,7 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
             confirm_btn.click(
                 fn=toggle_ui_components,
                 inputs=[location_dropdown, car_dropdown, tank_dropdown],
-                outputs= [output_text] + tab_list_local + [save_btn, prev_btn, next_btn, img_tabs]
+                outputs= [output_text] + tab_list_local + [save_btn, prev_btn, next_btn, img_tabs, receipt_input]
             )
            
             gr.HTML(prefer_back_camera())
