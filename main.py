@@ -1836,7 +1836,7 @@ def collect_all_texts(request: gr.Request, abnormal_list, *args):
 
 
 ##Module 5: Exporter
-def add_data(wb, car, tank, before, after, img_list, img_list_WM, rowcount):
+def add_data(wb, car, tank, before, after, receipt, img_list, img_list_WM, rowcount):
     RAW = wb['RAW']
     MAIN = wb['Main']
     i = rowcount + 2
@@ -1844,6 +1844,7 @@ def add_data(wb, car, tank, before, after, img_list, img_list_WM, rowcount):
     RAW.cell(row=i, column=3).value = tank
     RAW.cell(row=i, column=4).value = int(before)
     RAW.cell(row=i, column=5).value = int(after)
+    RAW.cell(row=i, column=7).value = int(receipt)
         
     MAIN.cell(row=10 * (i - 1), column=1).value = i-1
     MAIN.cell(row=10 * (i - 1) + 1, column=1).value = car
@@ -1989,11 +1990,15 @@ def export(request: gr.Request, location, date):
     #Place images
     items = SUBR.json()
     items_WM = SUBR_WM.json()
-    # Extract only subfolders
+    # Extract only subfolders, and place tab_names down
     subfolders = [item["name"] for item in items if item.get("mime") == "inode/directory"]
     subfolders_WM = [item["name"] for item in items_WM if item.get("mime") == "inode/directory"]
     data_count = len(subfolders)
     data_count_WM = len(subfolders_WM)
+    if "每日開油單_每日開油單" in subfolders:
+        data_count = data_count - 1
+    if "每日開油單_每日開油單" in subfolders_WM:
+        data_count = data_count_WM - 1
     for i in range(1, data_count):
         MAIN.cell(row=10*(i), column=1).value = i
         for j in range(len(tab_list_S[location])):
@@ -2013,9 +2018,11 @@ def export(request: gr.Request, location, date):
         print(f"{carid_WM},{tankid_WM}", file=sys.stderr, flush=True)
         subfolder_url = f"{folder_url}{subfolder_name}/"
         subfolder_url_WM = f"{folder_url_WM}{subfolder_name_WM}/"
-#Processed to here        
+
+        
         before = None
         after = None
+        receipt = None
         sort_list = []
         images = []
         imagesr = requests.get(subfolder_url, auth=auth)
@@ -2048,11 +2055,26 @@ def export(request: gr.Request, location, date):
                     return None, info_msg
 
                 after = [file_url, value]
+            
+                
+            elif "收據" in img:
+                try:
+                    name, value, _ = img.replace('.', '_').split("_")
+                except:
+                    info_msg = "⚠️警告：缺少圖片，請確保已運行AI並儲存修改"
+                    info_log = "Warning: Image undetected. Remember to run AI analysis before exporting."
+                    value = 0
+                    file_url = "收據"
+                    #return None, info_msg
+                
+                receipt = [file_url, value]
+                
             else:
                 sort_list.append(file_url)
 
+        
         if before == None or after == None:
-            info_msg = "⚠️警告：缺少圖片，請確保已拍照並儲存"
+            info_msg = "⚠️警告：缺少圖片，請確保已拍照油車油錶並儲存"
             info_log = "Warning: Image missing. Please Upload your image by image recorder."
             return None, info_msg
             
@@ -2074,7 +2096,7 @@ def export(request: gr.Request, location, date):
             sort_list_WM.append(file_url)
      
     
-        sort_list = [before[0], after[0]] + sort_list
+        sort_list = [before[0], after[0], receipt[0]] + sort_list
         # Build a fixed-length list aligned to tab_names
         aligned_list = []
         aligned_list_WM = []
@@ -2089,9 +2111,10 @@ def export(request: gr.Request, location, date):
         
         # aligned_list now has the same length as tab_names
         # Each position corresponds to the label order, with None if missing
+        #Add fuel reading to edxcel list
         sort_list = aligned_list
         sort_list_WM = aligned_list_WM
-        add_data(wb, carid, tankid, before[1], after[1], sort_list, sort_list_WM, i)
+        add_data(wb, carid, tankid, before[1], after[1], receipt[1], sort_list, sort_list_WM, i)
     
     save_url = f"{EXPORT_FOLDER}/{location}_{date}.xlsx"
     local_path = f"/tmp/{location}_{date}.xlsx"
