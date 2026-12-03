@@ -1975,9 +1975,8 @@ def export(request: gr.Request, location, date):
         MAIN.cell(row=row_no, column=Total_placecol).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
 
-        #formula_string_R = (
 
-        #MAIN.cell(row=row_no, column=Total_placecol).value = ArrayFormula(f"{row_no}:{Total_placecol}", formula_string_R)
+        MAIN.cell(row=row_no, column=Total_placecol).value = f'=XLOOKUP(A{row_no},RAW!A:A,RAW!G:G,"")'
         )
 
     
