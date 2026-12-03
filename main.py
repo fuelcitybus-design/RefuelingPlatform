@@ -658,6 +658,16 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
             })
 
             for tab_name, jpeg_data in prepared_images.items():
+                # Highlighted: distinguish the receipt filename from its tab name
+                if tab_name == "收據":
+                    receipt_value = str(receipt_input or "").strip()
+                    if not receipt_value:
+                        messages_local.append("⚠️收據照片需要輸入收據數值")
+                        continue
+                    stored_tab_name = f"收據_{receipt_value}"
+                else:
+                   stored_tab_name = tab_name
+                    
                 if tab_name in detected_tabs_exist:
                     messages_local.append(f"⚠️跳過已上傳照片 {tab_name}\n")
                     continue
@@ -667,7 +677,8 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                         continue
 
                 #Upload normal image
-                filepath = f"{base_url}{tab_name}.jpg" 
+                # Highlighted: receipt filename includes the receipt value
+                filepath = f"{base_url}{stored_tab_name}.jpg"
                 upload_status = http_put_status(
                     filepath,
                     data=jpeg_data,
@@ -677,16 +688,20 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                 if upload_status in (200, 201, 204):
                     saved.append(tab_name)
                     detected_tabs_exist.append(tab_name)
-                    messages_local.append(f"✅已上傳: {tab_name}")
+                    messages_local.append(f"✅已上傳: {stored_tab_name}")
                 else:
                     messages_local.append(
-                        f"❌錯誤：{tab_name} 上傳失敗. "
+                        f"❌錯誤：{stored_tab_name} 上傳失敗. "
                         f"HTTP {upload_status or 'N/A'}"
                     )
 
                 #Uploading watermarked image
-                filepath = f"{base_url_WM}{tab_name}.jpg"             
-                jpeg_data_WM = add_timestamp(jpeg_data, capture_times.get(tab_name, ""), location)
+                filepath = f"{base_url_WM}{stored_tab_name}.jpg"
+                jpeg_data_WM = add_timestamp(
+                    jpeg_data,
+                    capture_times.get(tab_name, ""),
+                    location
+                )
                 upload_status = http_put_status(
                     filepath,
                     data=jpeg_data_WM,
@@ -695,7 +710,7 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                 )
                 if not(upload_status in (200, 201, 204)):
                     messages_local.append(
-                        f"❌錯誤：{tab_name} 時間紀錄上傳失敗. "
+                        f"❌錯誤：{stored_tab_name} 時間紀錄上傳失敗. "
                         f"HTTP {upload_status or 'N/A'}"
                     )
         
@@ -2090,9 +2105,10 @@ def export(request: gr.Request, location, date):
                 sort_list.append(file_url)
 
         if before is None or after is None:
-            info_msg = "⚠️警告：缺少圖片，請確保已拍照油車油錶並儲存"
-            info_log = "Warning: Image missing. Please Upload your image by image recorder."
-            return None, info_msg
+            if not("每日開油單" in subfolder_url):
+                info_msg = "⚠️警告：缺少圖片，請確保已拍照油車油錶並儲存"
+                info_log = "Warning: Image missing. Please Upload your image by image recorder."
+                return None, info_msg
 
         sort_list_WM = []
         images_WM = []
