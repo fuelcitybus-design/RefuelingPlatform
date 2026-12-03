@@ -1973,8 +1973,7 @@ def export(request: gr.Request, location, date):
     for b in range(5):
         row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
-
-        MAIN.cell(row=row_no, column=Total_placecol+2).value = f'=XLOOKUP(A{row_no},RAW!A:A,RAW!G:G,"")'
+        MAIN.cell(row=row_no, column=Total_placecol+2).value = f'=VLOOKUP(A2,RAW!B:G,6,FALSE),"")'
 
     
     MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
@@ -1990,60 +1989,79 @@ def export(request: gr.Request, location, date):
     MAIN.cell(row=7, column=Total_placecol+3).value = f'=SUM({get_column_letter(Total_placecol+3)}2:{get_column_letter(Total_placecol+3)}6)'
 
     
-    #Place images
+    # Place images
     items = SUBR.json()
     items_WM = SUBR_WM.json()
-    # Extract only subfolders, and place tab_names down
-    subfolders = [item["name"] for item in items if item.get("mime") == "inode/directory"]
-    subfolders_WM = [item["name"] for item in items_WM if item.get("mime") == "inode/directory"]
-    data_count = len(subfolders)
-    data_count_WM = len(subfolders_WM)
-    if "每日開油單_每日開油單" in subfolders:
-        data_count = data_count - 1
-    if "每日開油單_每日開油單" in subfolders_WM:
-        data_count = data_count_WM - 1
-    for i in range(1, data_count):
-        MAIN.cell(row=10*(i), column=1).value = i
-        for j in range(len(tab_list_S[location])):
-            MAIN.cell(row=10+10*i, column=2+3*j).value = tab_list_S[location][j]
-        RAW.cell(row=2+i, column=1).value = i+1
-        RAW.cell(row=2+i, column=6).value = f"=E{2+i}-D{2+i}"
 
-    for i in range(1, data_count+1):
-        subfolder_name = subfolders[i]
-        subfolder_name_WM = subfolders_WM[i]
-        if "每日開油單" in subfolder_name:
-            continue
+    # Extract subfolders and exclude the daily oil-slip folder completely.
+    subfolders = [
+        item["name"]
+        for item in items
+        if item.get("mime") == "inode/directory"
+        and item["name"] != "每日開油單_每日開油單"
+    ]
+
+    subfolders_WM = [
+        item["name"]
+        for item in items_WM
+        if item.get("mime") == "inode/directory"
+        and item["name"] != "每日開油單_每日開油單"
+    ]
+
+    data_count = len(subfolders)
+
+    # Place the exported table headers and RAW rows only for real records.
+    for i in range(1, data_count):
+        MAIN.cell(row=10 * i, column=1).value = i
+        for j in range(len(tab_list_S[location])):
+            MAIN.cell(
+                row=10 + 10 * i,
+                column=2 + 3 * j
+            ).value = tab_list_S[location][j]
+
+        RAW.cell(row=2 + i, column=1).value = i + 1
+        RAW.cell(row=2 + i, column=6).value = f"=E{2+i}-D{2+i}"
+
+    # Export real subfolders using consecutive indices.
+    for i, subfolder_name in enumerate(subfolders, start=1):
+        subfolder_name_WM = subfolder_name
+        if subfolder_name not in subfolders_WM:
+            subfolder_name_WM = subfolders_WM[i - 1] if i - 1 < len(subfolders_WM) else subfolder_name
+
         print(f"Processing {subfolder_name}", file=sys.stderr, flush=True)
+
         carid, tankid = subfolder_name.split("_")
         carid_WM, tankid_WM = subfolder_name_WM.split("_")
+
         print(f"{carid},{tankid}", file=sys.stderr, flush=True)
         print(f"{carid_WM},{tankid_WM}", file=sys.stderr, flush=True)
+
         subfolder_url = f"{folder_url}{subfolder_name}/"
         subfolder_url_WM = f"{folder_url_WM}{subfolder_name_WM}/"
 
-        
         before = None
         after = None
         receipt = None
         sort_list = []
         images = []
+
         imagesr = requests.get(subfolder_url, auth=auth)
         if imagesr.status_code == 200:
             items = imagesr.json()
             for item in items:
-                if item.get("mime") != "inode/directory":  # only files
+                if item.get("mime") != "inode/directory":
                     images.append(item["name"])
         else:
-                info_msg = "Can't access image"
-                return None, info_msg
+            info_msg = "Can't access image"
+            return None, info_msg
 
         for img in images:
             file_url = f"{subfolder_url}{img}"
+
             if ("油車油錶前" or "油錶前") in img:
                 try:
-                    name, value, _ = img.replace('.', '_').split("_")
-                except:
+                    name, value, _ = img.replace(".", "_").split("_")
+                except Exception:
                     info_msg = "⚠️警告：缺少圖片，請確保已運行AI並儲存修改"
                     info_log = "Warning: Image undetected. Remember to run AI analysis before exporting."
                     return None, info_msg
@@ -2051,73 +2069,73 @@ def export(request: gr.Request, location, date):
 
             elif ("油車油錶後" or "油錶後") in img:
                 try:
-                    name, value, _ = img.replace('.', '_').split("_")
-                except:
+                    name, value, _ = img.replace(".", "_").split("_")
+                except Exception:
                     info_msg = "⚠️警告：缺少圖片，請確保已運行AI並儲存修改"
                     info_log = "Warning: Image undetected. Remember to run AI analysis before exporting."
                     return None, info_msg
-
                 after = [file_url, value]
-            
-                
+
             elif "收據" in img:
                 try:
-                    name, value, _ = img.replace('.', '_').split("_")
-                except:
+                    name, value, _ = img.replace(".", "_").split("_")
+                except Exception:
                     info_msg = "⚠️警告：缺少圖片，請確保已運行AI並儲存修改"
                     info_log = "Warning: Image undetected. Remember to run AI analysis before exporting."
                     value = 0
                     file_url = "收據"
-                    #return None, info_msg
-                
+
                 receipt = [file_url, value]
-                
+
             else:
                 sort_list.append(file_url)
 
-        
-        if before == None or after == None:
+        if before is None or after is None:
             info_msg = "⚠️警告：缺少圖片，請確保已拍照油車油錶並儲存"
             info_log = "Warning: Image missing. Please Upload your image by image recorder."
             return None, info_msg
-            
-#Just get watermarked images
+
         sort_list_WM = []
         images_WM = []
+
         imagesr_WM = requests.get(subfolder_url_WM, auth=auth)
         if imagesr_WM.status_code == 200:
             items = imagesr_WM.json()
             for item in items:
-                if item.get("mime") != "inode/directory":  # only files
+                if item.get("mime") != "inode/directory":
                     images_WM.append(item["name"])
         else:
-                info_msg = "Can't access image"
-                return None, info_msg
+            info_msg = "Can't access image"
+            return None, info_msg
 
         for img in images_WM:
             file_url = f"{subfolder_url_WM}{img}"
             sort_list_WM.append(file_url)
-     
-    
+
         sort_list = [before[0], after[0], receipt[0]] + sort_list
-        # Build a fixed-length list aligned to tab_names
+
         aligned_list = []
         aligned_list_WM = []
+
         for label in tab_list_S[location]:
-            # Find the first image whose filename contains the label
             match = next((img for img in sort_list if label in img), None)
             aligned_list.append(match)
+
         for label in tab_list_S[location]:
-            # Find the first image whose filename contains the label
             match = next((img for img in sort_list_WM if label in img), None)
             aligned_list_WM.append(match)
-        
-        # aligned_list now has the same length as tab_names
-        # Each position corresponds to the label order, with None if missing
-        #Add fuel reading to edxcel list
-        sort_list = aligned_list
-        sort_list_WM = aligned_list_WM
-        add_data(wb, carid, tankid, before[1], after[1], receipt[1], sort_list, sort_list_WM, i)
+
+        add_data(
+            wb,
+            carid,
+            tankid,
+            before[1],
+            after[1],
+            receipt[1],
+            aligned_list,
+            aligned_list_WM,
+            i
+        )
     
     save_url = f"{EXPORT_FOLDER}/{location}_{date}.xlsx"
     local_path = f"/tmp/{location}_{date}.xlsx"
