@@ -2147,9 +2147,9 @@ def export(request: gr.Request, location, date):
             wb,
             carid,
             tankid,
-            before[1],
-            after[1],
-            receipt[1],
+            before[1] if before else None,
+            after[1] if after else None,
+            receipt[1] if receipt else None,
             aligned_list,
             aligned_list_WM,
             i
