@@ -475,7 +475,7 @@ def add_timestamp(image_bytes, timestamp, location, quality = 75):
     return buffer.getvalue()
 
 # Single synchronous save handler (no global messages)
-def save_images(location, car_id, tank_id, *images, receipt_input, request=None):
+def save_images(location, car_id, tank_id, receipt_input, *images, request=None):
     start_ts = datetime.now().isoformat()
 
     try:
@@ -2238,7 +2238,7 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
             hidden_state = gr.State("")
             save_btn.click(
                 fn=save_images,
-                inputs=[location_dropdown, car_dropdown, tank_dropdown] + image_inputs + receipt_input,
+                inputs=[location_dropdown, car_dropdown, tank_dropdown, receipt_input] + image_inputs,
                 outputs=output_text,
             )
             
