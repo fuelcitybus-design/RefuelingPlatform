@@ -1972,8 +1972,7 @@ def export(request: gr.Request, location, date):
     # Add row totals across all tank columns
     for b in range(5):
         row_no = b + 2
-        MAIN.cell(row=row_no, column=Total_placecol).value = (
-            f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
+        MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
 
 
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=XLOOKUP(A{row_no},RAW!A:A,RAW!G:G,"")'
