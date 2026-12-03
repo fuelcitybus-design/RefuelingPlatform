@@ -2126,9 +2126,12 @@ def export(request: gr.Request, location, date):
         for img in images_WM:
             file_url = f"{subfolder_url_WM}{img}"
             sort_list_WM.append(file_url)
-
-        sort_list = [before[0], after[0], receipt[0]] + sort_list
-
+            
+        try:
+            sort_list = [before[0], after[0], receipt[0]] + sort_list
+        except:
+            pass
+            
         aligned_list = []
         aligned_list_WM = []
 
