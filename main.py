@@ -1973,7 +1973,7 @@ def export(request: gr.Request, location, date):
     for b in range(5):
         row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
-        MAIN[row_no, Total_placecol+2] = ArrayFormula(f'=VLOOKUP(A2,RAW!B:G,6,FALSE),"")')
+        MAIN(row_no, Total_placecol+2) = ArrayFormula(f'=VLOOKUP(A2,RAW!B:G,6,FALSE),"")')
 
     
     MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
