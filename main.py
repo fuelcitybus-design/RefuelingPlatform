@@ -1859,9 +1859,9 @@ def add_data(wb, car, tank, before, after, receipt, img_list, img_list_WM, rowco
     i = rowcount + 2
     RAW.cell(row=i, column=2).value = car
     RAW.cell(row=i, column=3).value = tank
-    RAW.cell(row=i, column=4).value = int(before)
-    RAW.cell(row=i, column=5).value = int(after)
-    RAW.cell(row=i, column=7).value = int(receipt)
+    RAW.cell(row=i, column=4).value = int(before) if before else None
+    RAW.cell(row=i, column=5).value = int(after) if after else None
+    RAW.cell(row=i, column=7).value = int(receipt) if receipt else None
         
     MAIN.cell(row=10 * (i - 1), column=1).value = i-1
     MAIN.cell(row=10 * (i - 1) + 1, column=1).value = car
