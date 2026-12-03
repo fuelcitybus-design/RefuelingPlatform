@@ -1975,7 +1975,6 @@ def export(request: gr.Request, location, date):
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
 
         MAIN.cell(row=row_no, column=Total_placecol+2).value = f'=XLOOKUP(A{row_no},RAW!A:A,RAW!G:G,"")'
-        )
 
     
     MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
