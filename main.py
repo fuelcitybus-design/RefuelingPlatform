@@ -475,7 +475,7 @@ def add_timestamp(image_bytes, timestamp, location, quality = 75):
     return buffer.getvalue()
 
 # Single synchronous save handler (no global messages)
-def save_images(location, car_id, tank_id, *images, request=None):
+def save_images(location, car_id, tank_id, *images, receipt_input, request=None):
     start_ts = datetime.now().isoformat()
 
     try:
@@ -628,7 +628,7 @@ def save_images(location, car_id, tank_id, *images, request=None):
 
         elif status == 404:
             created = False
-
+            #Store the image in kudu within 3 attempts
             for attempt in range(3):
                 put_status = http_put_status(base_url, data=b"")
 
@@ -2238,7 +2238,7 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
             hidden_state = gr.State("")
             save_btn.click(
                 fn=save_images,
-                inputs=[location_dropdown, car_dropdown, tank_dropdown] + image_inputs,
+                inputs=[location_dropdown, car_dropdown, tank_dropdown] + image_inputs + receipt_input,
                 outputs=output_text,
             )
             
