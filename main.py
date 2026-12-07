@@ -2053,7 +2053,7 @@ def export(request: gr.Request, location, date):
     for b in range(5):
         row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
-        MAIN.cell(row=row_no, column=Total_placecol+2).value = (f'=IFERROR(VLOOKUP(A{row_no},RAW!B:G,6,FALSE),"")')
+        MAIN.cell(row=row_no, column=Total_placecol+2).value = (f'=IFERROR(VLOOKUP(A{row_no},RAW!B:G,6,FALSE),0)')
 
         MAIN.cell(row=row_no, column=Total_placecol+3).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})-{get_column_letter(Total_placecol+2)}{row_no}'
