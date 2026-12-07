@@ -1988,7 +1988,7 @@ def export(request: gr.Request, location, date):
     for b in range(5):
         row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
-        MAIN.cell(row=row_no, column=Total_placecol+2).value = f'=VLOOKUP(A{row_no},RAW!B:G,6,FALSE)'
+        MAIN.cell(row=row_no, column=Total_placecol+2).value = f'=VLOOKUP(A{row_no},RAW!B:G,6,FALSE,"")'
 
     
     MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
@@ -2231,7 +2231,10 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
                                 height=400,
                                 elem_id="camera_input",
                                 mirror_webcam=False,
-                                sources=['webcam','upload']
+                                sources=[
+                                        #'webcam',
+                                        'upload'
+                                        ]
                             )
                             #Timestamp of image taken
                             tab_name_state = gr.State(value=tab_name)
