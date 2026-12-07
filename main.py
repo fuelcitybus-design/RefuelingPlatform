@@ -2043,12 +2043,11 @@ def export(request: gr.Request, location, date):
     
             # Column total at row 7
             MAIN.cell(row=7, column=col_no).value = f'=SUM({col_letter}2:{col_letter}6)'
+
     
-    # Add "每車總數" header in the next column
+    # Add formula and layout for 每車總數, 油單數 and 來油相差
     Total_placecol = len(tank_list[location]) + 1
     MAIN.cell(row=1, column=Total_placecol).value = "每車總數"
-    
-    # Add formula and layout for 油單數 and 來油相差
     MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
     MAIN.cell(row=1, column=Total_placecol+3).value = "來油相差"
     for b in range(5):
