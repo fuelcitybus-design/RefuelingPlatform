@@ -1997,7 +1997,7 @@ def export(request: gr.Request, location, date):
         f.write(templateR.content)
     # Step 3: Load workbook
     wb = load_workbook(local_path)
-
+    #Check if any image exist for the depot on seleected date
     folder = requests.get(folder_url, auth=auth, timeout=15)
     if folder.status_code != 200:
         info_msg = "⚠️警告：沒有相關記錄"
@@ -2008,9 +2008,9 @@ def export(request: gr.Request, location, date):
         info_msg = "⚠️警告：沒有相關記錄"
         info_log = "Warning: No record avaliable"
         return None, info_msg
+    #Define for writing in excel sheets
     RAW = wb['RAW']
     MAIN = wb['Main']
-    
     SUBR = requests.get(folder_url + "/", auth=auth)
     if SUBR.status_code != 200:
         return [], f"❌ Error {SUBR.status_code}: {SUBR.text}"
@@ -2018,7 +2018,7 @@ def export(request: gr.Request, location, date):
     if SUBR_WM.status_code != 200:
         return [], f"❌ Error {SUBR_WM.status_code}: {SUBR_WM.text}"
 
-    #Setup template by choosen depot
+    #Begin data extraction by folder
     # Skip the first element by slicing [1:]
     for idx, tankshead in enumerate(tank_list[location][1:], start=1):
         col_no = idx + 1   # +1 because Excel columns are 1-based
@@ -2027,7 +2027,7 @@ def export(request: gr.Request, location, date):
         # Place header
         MAIN.cell(row=1, column=col_no).value = tankshead
     
-        # Place formulas for rows 2–6
+        # Place formulas for MAIN up to 每車總數
         for k in range(5):
             # 1. Define the target cell coordinate (e.g., "B3", "C4")
             cell_coord = f"{col_letter}{2+k}"
@@ -2048,21 +2048,18 @@ def export(request: gr.Request, location, date):
     Total_placecol = len(tank_list[location]) + 1
     MAIN.cell(row=1, column=Total_placecol).value = "每車總數"
     
-    # Add row totals across all tank columns
+    # Add formula and layout for 油單數 and 來油相差
+    MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
+    MAIN.cell(row=1, column=Total_placecol+3).value = "來油相差
     for b in range(5):
         row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
         MAIN.cell(row=row_no, column=Total_placecol+2).value = f'=VLOOKUP(A{row_no},RAW!B:G,6,FALSE,"")'
 
-    
-    MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
-    MAIN.cell(row=1, column=Total_placecol+3).value = "來油相差"
-    for b in range(5):
-        row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol+3).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})-{get_column_letter(Total_placecol+2)}{row_no}'
         )
-
+    # Add formula and layout for 油單數 and 來油相差
     MAIN.cell(row=7, column=Total_placecol+1).value = "總數"
     MAIN.cell(row=7, column=Total_placecol+2).value = f'=SUM({get_column_letter(Total_placecol+2)}2:{get_column_letter(Total_placecol+2)}6)'
     MAIN.cell(row=7, column=Total_placecol+3).value = f'=SUM({get_column_letter(Total_placecol+3)}2:{get_column_letter(Total_placecol+3)}6)'
@@ -2071,51 +2068,45 @@ def export(request: gr.Request, location, date):
     # Place images
     items = SUBR.json()
     items_WM = SUBR_WM.json()
-
     # Extract subfolders and exclude the daily oil-slip folder completely.
     subfolders = [
         item["name"]
         for item in items
         if item.get("mime") == "inode/directory"
-        #and item["name"] != "每日開油單_每日開油單"
+        and item["name"] != "每日開油單_每日開油單"
     ]
-
     subfolders_WM = [
         item["name"]
         for item in items_WM
         if item.get("mime") == "inode/directory"
-        #and item["name"] != "每日開油單_每日開油單"
+        and item["name"] != "每日開油單_每日開油單"
     ]
-
     data_count = len(subfolders)
     # Place the exported table headers and RAW rows only for real records.
-    for i in range(1, data_count):
+    for i in range(data_count):
         MAIN.cell(row=10 * i, column=1).value = i
         for j in range(len(tab_list_S[location])):
             MAIN.cell(
                 row=10 + 10 * i,
                 column=2 + 3 * j
             ).value = tab_list_S[location][j]
-
+        #Setup formual in RAW
         RAW.cell(row=2 + i, column=1).value = i + 1
         RAW.cell(row=2 + i, column=6).value = f"=E{2+i}-D{2+i}"
 
-    # Export real subfolders using consecutive indices.
+    # Begin looking into subfolders
     for i, subfolder_name in enumerate(subfolders, start=1):
         subfolder_name_WM = subfolder_name
         if subfolder_name not in subfolders_WM:
             subfolder_name_WM = subfolders_WM[i - 1] if i - 1 < len(subfolders_WM) else subfolder_name
-
-        print(f"Processing {subfolder_name}", file=sys.stderr, flush=True)
-
         carid, tankid = subfolder_name.split("_")
         carid_WM, tankid_WM = subfolder_name_WM.split("_")
-
-        print(f"{carid},{tankid}", file=sys.stderr, flush=True)
-        print(f"{carid_WM},{tankid_WM}", file=sys.stderr, flush=True)
-
         subfolder_url = f"{folder_url}{subfolder_name}/"
         subfolder_url_WM = f"{folder_url_WM}{subfolder_name_WM}/"
+        
+        print(f"Processing {subfolder_name}", file=sys.stderr, flush=True)      
+        print(f"{carid},{tankid}", file=sys.stderr, flush=True)
+        print(f"{carid_WM},{tankid_WM}", file=sys.stderr, flush=True)      
 
         before = None
         after = None
