@@ -2050,7 +2050,7 @@ def export(request: gr.Request, location, date):
     
     # Add formula and layout for 油單數 and 來油相差
     MAIN.cell(row=1, column=Total_placecol+2).value = "油單數"
-    MAIN.cell(row=1, column=Total_placecol+3).value = "來油相差
+    MAIN.cell(row=1, column=Total_placecol+3).value = "來油相差"
     for b in range(5):
         row_no = b + 2
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
