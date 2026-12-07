@@ -2070,20 +2070,14 @@ def export(request: gr.Request, location, date):
     items_WM = SUBR_WM.json()
     # Extract subfolders and exclude the daily oil-slip folder completely.
     subfolders = [
-        item["name"]
-        for item in items
-        if item.get("mime") == "inode/directory"
-        and item["name"] != "每日開油單_每日開油單"
+        item["name"] for item in items if item.get("mime") == "inode/directory" and item["name"] != "每日開油單_每日開油單"
     ]
     subfolders_WM = [
-        item["name"]
-        for item in items_WM
-        if item.get("mime") == "inode/directory"
-        and item["name"] != "每日開油單_每日開油單"
+        item["name"] for item in items_WM if item.get("mime") == "inode/directory" and item["name"] != "每日開油單_每日開油單"
     ]
     data_count = len(subfolders)
     # Place the exported table headers and RAW rows only for real records.
-    for i in range(data_count):
+    for i in range(1,data_count):
         MAIN.cell(row=10 * i, column=1).value = i
         for j in range(len(tab_list_S[location])):
             MAIN.cell(
@@ -2096,6 +2090,8 @@ def export(request: gr.Request, location, date):
 
     # Begin looking into subfolders
     for i, subfolder_name in enumerate(subfolders, start=1):
+        if "每日開油單" in subfolder_name:
+            continue
         subfolder_name_WM = subfolder_name
         if subfolder_name not in subfolders_WM:
             subfolder_name_WM = subfolders_WM[i - 1] if i - 1 < len(subfolders_WM) else subfolder_name
