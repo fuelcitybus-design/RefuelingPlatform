@@ -2080,7 +2080,7 @@ def export(request: gr.Request, location, date):
         MAIN.cell(row=10 * i, column=1).value = i
         for j in range(len(tab_list_S[location])):
             MAIN.cell(
-                row=10 + 10 * i,
+                row=10 + 10 * (i-1),
                 column=2 + 3 * j
             ).value = tab_list_S[location][j]
         #Setup formual in RAW
