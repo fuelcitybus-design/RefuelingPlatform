@@ -188,6 +188,7 @@ required_tabs = ["油車油錶前", "油車油錶後"]
 forced_check = False
 ROOT_FOLDER = f"https://{KUDU_HOST}/api/vfs/data"
 ROOT_FOLDER_WM = f"https://{KUDU_HOST}/api/vfs/data_WM"
+ABNORMAL_COPY_ROOT = f"https://{KUDU_HOST}/api/vfs/abnormal_copies"
 
 # =========================================================================================================================
 HTTP_TIMEOUT = 12  # seconds
@@ -1611,6 +1612,60 @@ def ocr_from_kudu(file_url):
             else: return str(x)
         return str(0)
 
+def extract_date_from_file_url(file_url):
+    parts = [part for part in file_url.split("/") if part]
+    return next(
+        (
+            part for part in parts
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", part)
+        ),
+        None,
+    )
+
+def save_abnormal_copy_once(file_url, location, filename):
+    """Copy an abnormal image to Kudu once, using a stable destination filename."""
+    folder_url = f"{ABNORMAL_COPY_ROOT}/{location}"
+    date = extract_date_from_file_url(file_url)
+    copy_name = f"{date}_{location}_{filename}"
+    folder_response = requests.get(
+        f"{folder_url}/",
+        auth=auth,
+        timeout=10,
+    )
+
+    if folder_response.status_code == 404:
+        create_response = requests.put(
+            f"{folder_url}/",
+            data=b"",
+            auth=auth,
+            timeout=10,
+        )
+        if create_response.status_code not in (200, 201, 204):
+            create_response.raise_for_status()
+        existing_items = []
+    else:
+        folder_response.raise_for_status()
+        existing_items = folder_response.json()
+
+    if any(
+        item.get("name") == copy_name
+        and item.get("mime") != "inode/directory"
+        for item in existing_items
+    ):
+        return False  # This abnormal image already has a copy.
+
+    source_response = requests.get(file_url, auth=auth, timeout=15)
+    source_response.raise_for_status()
+
+    copy_response = requests.put(
+        f"{folder_url}/{copy_name}",
+        data=source_response.content,
+        auth=auth,
+        timeout=15,
+    )
+    copy_response.raise_for_status()
+    return True
+
 # =====================================================================
 # Kudu Helpers
 def kudu_list_files(root_url, location, pattern):
@@ -1732,9 +1787,18 @@ def analysis_rename(location, request: gr.Request, root_folder_O=ROOT_FOLDER):
         fname = file_url.split("/")[-1]
         match = pattern.match(fname)
         if match:
+            try:
+                save_abnormal_copy_once(file_url, location, fname)
+            except requests.RequestException as exc:
+                print(
+                    f"[abnormal copy] Failed to copy {fname}: {exc}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
             # Store: [prefix, ocr_number, file_url]
             abnormal_list.append([match.group(1), match.group(2), file_url])
-
+            
     abnormal_list_10 = abnormal_list[:10]
     global abnormal_count
     abnormal_count = len(abnormal_list)
