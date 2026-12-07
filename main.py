@@ -1920,7 +1920,7 @@ def collect_all_texts(request: gr.Request, abnormal_list, *args):
 def add_data(wb, car, tank, before, after, receipt, img_list, img_list_WM, rowcount):
     RAW = wb['RAW']
     MAIN = wb['Main']
-    i = rowcount + 2
+    i = rowcount + 1
     RAW.cell(row=i, column=2).value = car
     RAW.cell(row=i, column=3).value = tank
     RAW.cell(row=i, column=4).value = int(before) if before else None
