@@ -663,6 +663,7 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                 if tab_name == "收據":
                     receipt_value = str(receipt_input or "").strip()
                     if not receipt_value:
+                        stored_tab_name = f"收據"
                         messages_local.append("⚠️收據照片需要輸入收據數值，請在「修改」補上數據")
                     stored_tab_name = f"收據_{receipt_value}"
                 else:
