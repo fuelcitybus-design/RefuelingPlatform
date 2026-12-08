@@ -664,13 +664,12 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                     receipt_value = str(receipt_input or "").strip()
                     if not receipt_value:
                         messages_local.append("⚠️收據照片需要輸入收據數值，請在「修改」補上數據")
-                        continue
                     stored_tab_name = f"收據_{receipt_value}"
                 else:
                    stored_tab_name = tab_name
                     
                 if tab_name in detected_tabs_exist:
-                    messages_local.append(f"⚠️跳過已上傳照片 {tab_name}\n")
+                    messages_local.append(f"⚠️跳過已上傳照片 {tab_name}")
                     continue
                 if tab_name not in tab_list_S.get(location):
                     if not(car_id == "每日開油單" and tank_id == "每日開油單"):
