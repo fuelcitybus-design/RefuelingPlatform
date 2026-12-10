@@ -1641,7 +1641,11 @@ def save_abnormal_copy_once(file_url, location, filename):
     """Copy an abnormal image to Kudu once, using a stable destination filename."""
     folder_url = f"{ABNORMAL_COPY_ROOT}/{location}"
     date = extract_date_from_file_url(file_url)
-    copy_name = f"{date}_{location}_{filename}"
+    
+    parts = file_url.split("/")
+    tank_car = parts[1] if len(parts) > 1 else ""
+    
+    copy_name = f"{date}_{location}_{tank_car}_{filename}"
     folder_response = requests.get(
         f"{folder_url}/",
         auth=auth,
