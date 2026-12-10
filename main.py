@@ -2018,6 +2018,12 @@ def export(request: gr.Request, location, date):
     if SUBR_WM.status_code != 200:
         return [], f"❌ Error {SUBR_WM.status_code}: {SUBR_WM.text}"
 
+    #Cell fill colours
+    green = PatternFill("solid", fgColor="00FF00")
+    yellow = PatternFill("solid", fgColor="FFFF00")
+    red = PatternFill("solid", fgColor="FF0000")
+    
+    
     #Begin data extraction by folder
     # Skip the first element by slicing [1:]
     for idx, tankshead in enumerate(tank_list[location][1:], start=1):
@@ -2052,12 +2058,35 @@ def export(request: gr.Request, location, date):
     MAIN.cell(row=1, column=Total_placecol+3).value = "來油相差"
     for b in range(5):
         row_no = b + 2
-        MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
-        MAIN.cell(row=row_no, column=Total_placecol+2).value = (f'=IFERROR(VLOOKUP(A{row_no},RAW!B:G,6,FALSE),0)')
 
+        #每車總數
+        MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
+
+        #油單數
+        MAIN.cell(row=row_no, column=Total_placecol+2).value = (f'=IFERROR(VLOOKUP(A{row_no},RAW!B:G,6,FALSE),0)')
+        ws.conditional_formatting.add(
+            f'{row_no}{Total_placecol+2}',
+            CellIsRule(operator="equal",
+                       formula=["0"],
+                       fill=yellow)
+        )
+
+        #來油相差
         MAIN.cell(row=row_no, column=Total_placecol+3).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})-{get_column_letter(Total_placecol+2)}{row_no}'
         )
+        ws.conditional_formatting.add(
+            f'{row_no}{Total_placecol+3}',
+            CellIsRule(operator="lessThan",
+                       formula=["0"],
+                       fill=red)
+         ws.conditional_formatting.add(
+            f'{row_no}{Total_placecol+3}',
+            CellIsRule(operator="greaterThanOrEqual",
+                       formula=["0"],
+                       fill=red)
+        )
+
     # Add formula and layout for 油單數 and 來油相差
     MAIN.cell(row=7, column=Total_placecol+1).value = "總數"
     MAIN.cell(row=7, column=Total_placecol+2).value = f'=SUM({get_column_letter(Total_placecol+2)}2:{get_column_letter(Total_placecol+2)}6)'
