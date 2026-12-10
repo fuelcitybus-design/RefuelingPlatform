@@ -2080,6 +2080,7 @@ def export(request: gr.Request, location, date):
             CellIsRule(operator="lessThan",
                        formula=["0"],
                        fill=red)
+        )
          ws.conditional_formatting.add(
             f'{row_no}{Total_placecol+3}',
             CellIsRule(operator="greaterThanOrEqual",
