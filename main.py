@@ -2024,7 +2024,8 @@ def export(request: gr.Request, location, date):
     green = PatternFill("solid", fgColor="00FF00")
     yellow = PatternFill("solid", fgColor="FFFF00")
     red = PatternFill("solid", fgColor="FF0000")
-    
+    MAIN.calculation.fullCalcOnLoad = True
+    MAIN.calculation.forceFullCalc = True
     
     #Begin data extraction by folder
     # Skip the first element by slicing [1:]
