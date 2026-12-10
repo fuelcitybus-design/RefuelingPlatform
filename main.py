@@ -2081,7 +2081,7 @@ def export(request: gr.Request, location, date):
         MAIN.conditional_formatting.add(
             cell_ref,
             CellIsRule(operator="equal",
-                       formula=[f'{cell_ref}=0'],
+                       formula=["0"],
                        fill=yellow)
         )
 
