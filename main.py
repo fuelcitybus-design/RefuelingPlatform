@@ -2081,7 +2081,7 @@ def export(request: gr.Request, location, date):
                        formula=["0"],
                        fill=red)
         )
-         ws.conditional_formatting.add(
+        ws.conditional_formatting.add(
             f'{row_no}{Total_placecol+3}',
             CellIsRule(operator="greaterThanOrEqual",
                        formula=["0"],
