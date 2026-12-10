@@ -74,7 +74,7 @@ async def warmup():
 async def healthcheck():
     return {"status": "ok"}
 
-#========================================================================================================
+#=====================================================================================================
 # Custom JavaScript to inject into the front-end
 # It checks browser online/offline status and attempts to ping the server
 monitor_connection_js = """
