@@ -2052,7 +2052,7 @@ def export(request: gr.Request, location, date):
             # Column total at row 7
             MAIN.cell(row=7, column=col_no).value = f'=SUM({col_letter}2:{col_letter}6)'
 
-    
+    cell_ref = None
     # Add formula and layout for 每車總數, 油單數 and 來油相差
     Total_placecol = len(tank_list[location]) + 1
     MAIN.cell(row=1, column=Total_placecol).value = "每車總數"
@@ -2065,26 +2065,28 @@ def export(request: gr.Request, location, date):
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
 
         #油單數
+        cell_ref = f'{chr(Total_placecol+2+64)}{row_no}'
         MAIN.cell(row=row_no, column=Total_placecol+2).value = (f'=IFERROR(VLOOKUP(A{row_no},RAW!B:G,6,FALSE),0)')
         MAIN.conditional_formatting.add(
-            f'{row_no}{Total_placecol+2}',
+            cell_ref,
             CellIsRule(operator="equal",
                        formula=["0"],
                        fill=yellow)
         )
 
         #來油相差
+        cell_ref = f'{chr(Total_placecol+3+64)}{row_no}'
         MAIN.cell(row=row_no, column=Total_placecol+3).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})-{get_column_letter(Total_placecol+2)}{row_no}'
         )
         MAIN.conditional_formatting.add(
-            f'{row_no}{Total_placecol+3}',
+            cell_ref,
             CellIsRule(operator="lessThan",
                        formula=["0"],
                        fill=red)
         )
         MAIN.conditional_formatting.add(
-            f'{row_no}{Total_placecol+3}',
+            cell_ref,
             CellIsRule(operator="greaterThanOrEqual",
                        formula=["0"],
                        fill=red)
