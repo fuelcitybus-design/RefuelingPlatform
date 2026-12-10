@@ -2021,9 +2021,21 @@ def export(request: gr.Request, location, date):
         return [], f"❌ Error {SUBR_WM.status_code}: {SUBR_WM.text}"
 
     #Cell fill colours
-    green = PatternFill("solid", fgColor="00FF00")
-    yellow = PatternFill("solid", fgColor="FFFF00")
-    red = PatternFill("solid", fgColor="FF0000")
+    green = PatternFill(
+        fill_type="solid",
+        start_color="00FF00",
+        end_color="00FF00"
+    )
+    yellow = PatternFill(
+        fill_type="solid",
+        start_color="FFFF00",
+        end_color="FFFF00"
+    )
+    red = PatternFill(
+        fill_type="solid",
+        start_color="FF0000",
+        end_color="FF0000"
+    )
     MAIN.calculation.fullCalcOnLoad = True
     MAIN.calculation.forceFullCalc = True
     
