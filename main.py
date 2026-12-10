@@ -2115,8 +2115,8 @@ def export(request: gr.Request, location, date):
         )
         MAIN.conditional_formatting.add(
             cell_ref,
-            CellIsRule(operator="greaterThanOrEqual",
-                       formula=["0"],
+            CellIsRule(operator="between",
+                       formula=["-200","200"],
                        fill=green)
         )
 
