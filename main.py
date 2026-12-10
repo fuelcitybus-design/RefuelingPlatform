@@ -2065,7 +2065,7 @@ def export(request: gr.Request, location, date):
 
         #油單數
         MAIN.cell(row=row_no, column=Total_placecol+2).value = (f'=IFERROR(VLOOKUP(A{row_no},RAW!B:G,6,FALSE),0)')
-        ws.conditional_formatting.add(
+        MAIN.conditional_formatting.add(
             f'{row_no}{Total_placecol+2}',
             CellIsRule(operator="equal",
                        formula=["0"],
@@ -2076,13 +2076,13 @@ def export(request: gr.Request, location, date):
         MAIN.cell(row=row_no, column=Total_placecol+3).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})-{get_column_letter(Total_placecol+2)}{row_no}'
         )
-        ws.conditional_formatting.add(
+        MAIN.conditional_formatting.add(
             f'{row_no}{Total_placecol+3}',
             CellIsRule(operator="lessThan",
                        formula=["0"],
                        fill=red)
         )
-        ws.conditional_formatting.add(
+        MAIN.conditional_formatting.add(
             f'{row_no}{Total_placecol+3}',
             CellIsRule(operator="greaterThanOrEqual",
                        formula=["0"],
