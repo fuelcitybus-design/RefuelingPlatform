@@ -2036,9 +2036,7 @@ def export(request: gr.Request, location, date):
         start_color="FF0000",
         end_color="FF0000"
     )
-    MAIN.calculation.fullCalcOnLoad = True
-    MAIN.calculation.forceFullCalc = True
-    
+
     #Begin data extraction by folder
     # Skip the first element by slicing [1:]
     for idx, tankshead in enumerate(tank_list[location][1:], start=1):
