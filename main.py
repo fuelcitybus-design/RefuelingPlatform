@@ -395,9 +395,14 @@ def prepare_upload_image(img, max_height=400, quality=75):
     Processing happens before the network upload so mobile devices
     do not retain large image buffers during network requests.
     """
+    max_height=400
+    quality = 100
     if tab_name == "收據":
         max_height=1600
         quality=90
+    else:
+        max_height=400
+        quality = 50
     
     if not isinstance(img, PILImage.Image):
         img = PILImage.fromarray(np.asarray(img))
@@ -427,10 +432,18 @@ def prepare_upload_image(img, max_height=400, quality=75):
     return buffer.getvalue(), (original_width, original_height), img.size
 
 def add_timestamp(image_bytes, timestamp, location, quality = 75):
+    max_height=400
+    quality = 100
+    if tab_name == "收據":
+        max_height=1600
+        quality=90
+    else:
+        max_height=400
+        quality = 50
     img = PILImage.open(BytesIO(image_bytes)).convert("RGB")
     draw = ImageDraw.Draw(img)
     try:
-        font = ImageFont.truetype(str(FONT_PATH), 18)
+        font = ImageFont.truetype(str(FONT_PATH), 20)
     except:
         font = ImageFont.load_default()
     text = f"{location[:3]} ** {timestamp}"
