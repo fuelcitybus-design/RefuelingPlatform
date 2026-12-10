@@ -2065,17 +2065,17 @@ def export(request: gr.Request, location, date):
         MAIN.cell(row=row_no, column=Total_placecol).value = f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})'
 
         #油單數
-        cell_ref = f'{chr(Total_placecol+2+64)}{row_no}'
+        cell_ref = f'{get_column_letter(Total_placecol+2)}{row_no}'
         MAIN.cell(row=row_no, column=Total_placecol+2).value = (f'=IFERROR(VLOOKUP(A{row_no},RAW!B:G,6,FALSE),0)')
         MAIN.conditional_formatting.add(
             cell_ref,
             CellIsRule(operator="equal",
-                       formula=["0"],
+                       formula=[f'{cell_ref}=0'],
                        fill=yellow)
         )
 
         #來油相差
-        cell_ref = f'{chr(Total_placecol+3+64)}{row_no}'
+        cell_ref = f'{get_column_letter(Total_placecol+3)}{row_no}'
         MAIN.cell(row=row_no, column=Total_placecol+3).value = (
             f'=SUM(B{row_no}:{get_column_letter(len(tank_list[location]))}{row_no})-{get_column_letter(Total_placecol+2)}{row_no}'
         )
@@ -2089,7 +2089,7 @@ def export(request: gr.Request, location, date):
             cell_ref,
             CellIsRule(operator="greaterThanOrEqual",
                        formula=["0"],
-                       fill=red)
+                       fill=green)
         )
 
     # Add formula and layout for 油單數 and 來油相差
