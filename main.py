@@ -389,7 +389,7 @@ def process_image(img, tab_name):
     return timestamp
     
 
-def prepare_upload_image(img, max_height=400, quality=75):
+def prepare_upload_image(date, img, max_height=400, quality=75):
     """
     Convert an uploaded image into a small RGB JPEG byte payload.
     Processing happens before the network upload so mobile devices
@@ -431,7 +431,21 @@ def prepare_upload_image(img, max_height=400, quality=75):
     )
     return buffer.getvalue(), (original_width, original_height), img.size
 
-def add_timestamp(image_bytes, timestamp, location, quality = 75):
+def to_date(val):
+        if isinstance(val, datetime):
+            return val.date()
+        if isinstance(val, date):
+            return val
+        if isinstance(val, (int, float)):  # Unix timestamp (e.g., from Gradio/time.time())
+            return datetime.fromtimestamp(val).date()
+        if isinstance(val, str):
+            # Grab the first 10 characters assuming "YYYY-MM-DD..." format
+            return datetime.strptime(val[:10], "%Y-%m-%d").date()
+        return None
+
+def add_timestamp(date, image_bytes, timestamp, location, quality = 75):
+    if to_date(date) != to_date(timestamp)
+        return None
     max_height=400
     quality = 100
     if tab_name == "收據":
@@ -489,9 +503,10 @@ def add_timestamp(image_bytes, timestamp, location, quality = 75):
         progressive=True
     )
     return buffer.getvalue()
+    
 
 # Single synchronous save handler (no global messages)
-def save_images(location, car_id, tank_id, receipt_input, *images, request=None):
+def save_images(date, location, car_id, tank_id, receipt_input, *images, request=None):
     start_ts = datetime.now().isoformat()
 
     try:
@@ -581,10 +596,10 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
             try:
                 if "收據" in tab_name:
                     jpeg_data, original_size, resized_size = prepare_upload_image(
-                        img, max_height=1600, quality=90
+                        date, img, max_height=1600, quality=90
                     )
                 else:
-                    jpeg_data, original_size, resized_size = prepare_upload_image(img)
+                    jpeg_data, original_size, resized_size = prepare_upload_image(date, img)
 
                 print(
                     f"[{datetime.now().isoformat()}] "
@@ -603,7 +618,6 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                     file=sys.stderr,
                     flush=True
                 )
-                return f"❌錯誤：處理影像 {tab_name} 時發生錯誤"
 
         prefix = f"{location}/{car_id}_{tank_id}"
         today = datetime.now().strftime("%Y-%m-%d")
@@ -692,6 +706,24 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                         #messages_local.append(f"⚠️{location}不需要照片 {tab_name}")
                         continue
 
+                #Uploading watermarked image
+                filepath = f"{base_url_WM}{stored_tab_name}.jpg"
+                jpeg_data_WM = add_timestamp(
+                    date,
+                    jpeg_data,
+                    capture_times.get(tab_name, ""),
+                    location
+                )
+                if jpeg_data_WM == None:
+                    messages_local.append(f"⚠️{tab_name}照片拍照日期不乎，無法上載。")
+                    continue
+                upload_status = http_put_status(
+                    filepath,
+                    data=jpeg_data_WM,
+                    attempts=2,
+                    session=upload_session
+                )
+                
                 #Upload normal image
                 # Highlighted: receipt filename includes the receipt value
                 filepath = f"{base_url}{stored_tab_name}.jpg"
@@ -711,19 +743,7 @@ def save_images(location, car_id, tank_id, receipt_input, *images, request=None)
                         f"HTTP {upload_status or 'N/A'}"
                     )
 
-                #Uploading watermarked image
-                filepath = f"{base_url_WM}{stored_tab_name}.jpg"
-                jpeg_data_WM = add_timestamp(
-                    jpeg_data,
-                    capture_times.get(tab_name, ""),
-                    location
-                )
-                upload_status = http_put_status(
-                    filepath,
-                    data=jpeg_data_WM,
-                    attempts=2,
-                    session=upload_session
-                )
+                
                 if not(upload_status in (200, 201, 204)):
                     messages_local.append(
                         f"❌錯誤：{stored_tab_name} 時間紀錄上傳失敗. "
@@ -2308,6 +2328,11 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
             current = gr.State(0)
 
             with gr.Row():
+                date_picker_1 = gr.DateTime(
+                    label="日期", include_time=False,
+                    value = datetime.now(HK_TZ),
+                    elem_id = "date_history",
+                )
                 location_dropdown = gr.Dropdown(choices=locations, label="地點(gps)", value=locations[0], allow_custom_value=False, filterable=False, interactive=True)
                 car_dropdown = gr.Dropdown(choices=car_ids, label="車號/每日開油單", value=car_ids[0], allow_custom_value=False, filterable=False)
                 tank_dropdown = gr.Dropdown(choices=["{請選擇}"], label="缸號", value="{請選擇}", allow_custom_value=False, filterable=False, elem_id="tank_dropdown_uploader")
@@ -2392,7 +2417,7 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
             hidden_state = gr.State("")
             save_btn.click(
                 fn=save_images,
-                inputs=[location_dropdown, car_dropdown, tank_dropdown, receipt_input] + image_inputs,
+                inputs=[date_picker_1, location_dropdown, car_dropdown, tank_dropdown, receipt_input] + image_inputs,
                 outputs=output_text,
             )
             
