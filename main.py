@@ -31,7 +31,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.drawing.image import Image as XLImage
 from openpyxl.styles import PatternFill
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
-from datetime import datetime
+from datetime import datetime, date
 import time
 import traceback
 import sys
