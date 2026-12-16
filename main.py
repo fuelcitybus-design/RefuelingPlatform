@@ -432,13 +432,13 @@ def prepare_upload_image(date, img, max_height=400, quality=75):
     return buffer.getvalue(), (original_width, original_height), img.size
 
 def to_date(val):
-        val = val[:10].replace(":", "-")
         if isinstance(val, datetime):
             return val.date()
         if isinstance(val, date):
             return val
         if isinstance(val, (int, float)):  # Unix timestamp (e.g., from Gradio/time.time())
             return datetime.fromtimestamp(val).date()
+        val = val[:10].replace(":", "-")
         if isinstance(val, str):
             # Grab the first 10 characters assuming "YYYY-MM-DD..." format
             return datetime.strptime(val[:10], "%Y-%m-%d").date()
