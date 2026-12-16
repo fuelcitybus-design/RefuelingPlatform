@@ -2210,8 +2210,8 @@ def export(request: gr.Request, location, date):
         for img in images:
             file_url = f"{subfolder_url}{img}"
             
-            if not any(label in img for label in tab_list_Export):
-                continue
+            #if not any(label in img for label in tab_list_Export):
+             #   continue
             
             if ("油車油錶前" or "油錶前") in img:
                 try:
@@ -2266,8 +2266,8 @@ def export(request: gr.Request, location, date):
 
         for img in images_WM:
             file_url = f"{subfolder_url_WM}{img}"
-            if not any(label in img for label in tab_list_Export):
-                continue
+            #if not any(label in img for label in tab_list_Export):
+                #continue
             sort_list_WM.append(file_url)
             
         try:
