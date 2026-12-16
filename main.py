@@ -2394,10 +2394,10 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
 
             img_tabs.select(sync_tab_index, None, current)
 
-            MeterInit_input = gr.Textbox(value=None, label=f"車廠油錶/油尺前 數值", visible=False, elem_id = "MeterInit_input", visible=False)
-            MeterEnd_input = gr.Textbox(value=None, label=f"車廠油錶/油尺後 數值", visible=False, elem_id = "MeterEnd_input", visible=False)
+            MeterInit_input = gr.Textbox(value=None, label=f"車廠油錶/油尺前 數值", visible=False, elem_id = "MeterInit_input")
+            MeterEnd_input = gr.Textbox(value=None, label=f"車廠油錶/油尺後 數值", visible=False, elem_id = "MeterEnd_input")
             
-            receipt_input = gr.Textbox(value=None, label=f"收據數值", visible=False, elem_id = "receipt_input", visible=False)
+            receipt_input = gr.Textbox(value=None, label=f"收據數值", visible=False, elem_id = "receipt_input")
             
             save_btn = gr.Button("✅儲存所有相片", variant="primary", size="lg", visible=False)
 
