@@ -444,7 +444,7 @@ def to_date(val):
         return None
 
 def add_timestamp(date, image_bytes, timestamp, location, quality = 75):
-    if to_date(date) != to_date(timestamp)
+    if to_date(date) != to_date(timestamp):
         return None
     max_height=400
     quality = 100
@@ -2394,7 +2394,10 @@ with gr.Blocks(head=prefer_back_camera(), css="#status-bar { font-weight: bold; 
 
             img_tabs.select(sync_tab_index, None, current)
 
-            receipt_input = gr.Textbox(value=None, label=f"收據數值", visible=False, elem_id = "receipt_input")
+            MeterInit_input = gr.Textbox(value=None, label=f"車廠油錶/油尺前 數值", visible=False, elem_id = "MeterInit_input", visible=False)
+            MeterEnd_input = gr.Textbox(value=None, label=f"車廠油錶/油尺後 數值", visible=False, elem_id = "MeterEnd_input", visible=False)
+            
+            receipt_input = gr.Textbox(value=None, label=f"收據數值", visible=False, elem_id = "receipt_input", visible=False)
             
             save_btn = gr.Button("✅儲存所有相片", variant="primary", size="lg", visible=False)
 
