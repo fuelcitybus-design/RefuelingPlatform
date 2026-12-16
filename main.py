@@ -432,6 +432,7 @@ def prepare_upload_image(date, img, max_height=400, quality=75):
     return buffer.getvalue(), (original_width, original_height), img.size
 
 def to_date(val):
+        val = val[:10].replace(":", "-")
         if isinstance(val, datetime):
             return val.date()
         if isinstance(val, date):
