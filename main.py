@@ -174,6 +174,8 @@ tab_list_S = {
         "WCD黃竹坑": ["油尺前", "封條(旗仔)", "油車油錶前", "油車油錶後", "油尺後", "收據"],
         "WKD西九": ["車廠油錶前", "封條(旗仔)", "油車油錶前", "油車油錶後", "車廠油錶後", "收據"]}
 
+tab_list_Export = [ "車廠油錶前", "封條(旗仔)", "油車油錶前", "油車油錶後", "車廠油錶後", "收據" ]
+
 adjust_key = {
         "CFD創富": "CFD2026!",
         "CWD柴灣": "CWD2026@",
@@ -2164,11 +2166,11 @@ def export(request: gr.Request, location, date):
     # Place the exported table headers and RAW rows only for real records.
     for i in range(1,data_count):
         MAIN.cell(row=10 * i, column=1).value = i
-        for j in range(len(tab_list_S[location])):
+        for j in range(len(tab_list_Export)):
             MAIN.cell(
                 row=10 + 10 * (i-1),
                 column=2 + 3 * j
-            ).value = tab_list_S[location][j]
+            ).value = tab_list_Export[j]
         #Setup formual in RAW
         RAW.cell(row=2 + i, column=1).value = i + 1
         RAW.cell(row=2 + i, column=6).value = f"=E{2+i}-D{2+i}"
@@ -2184,7 +2186,8 @@ def export(request: gr.Request, location, date):
         carid_WM, tankid_WM = subfolder_name_WM.split("_")
         subfolder_url = f"{folder_url}{subfolder_name}/"
         subfolder_url_WM = f"{folder_url_WM}{subfolder_name_WM}/"
-        
+        if not any(word in text for word in keywords):
+            continue
         print(f"Processing {subfolder_name}", file=sys.stderr, flush=True)      
         print(f"{carid},{tankid}", file=sys.stderr, flush=True)
         print(f"{carid_WM},{tankid_WM}", file=sys.stderr, flush=True)      
