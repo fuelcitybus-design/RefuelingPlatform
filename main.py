@@ -2186,8 +2186,8 @@ def export(request: gr.Request, location, date):
         carid_WM, tankid_WM = subfolder_name_WM.split("_")
         subfolder_url = f"{folder_url}{subfolder_name}/"
         subfolder_url_WM = f"{folder_url_WM}{subfolder_name_WM}/"
-        if not any(word in subfolder_url for word in tab_list_Export):
-            continue
+        #if not any(word in subfolder_url for word in tab_list_Export):
+           # continue
         print(f"Processing {subfolder_name}", file=sys.stderr, flush=True)      
         print(f"{carid},{tankid}", file=sys.stderr, flush=True)
         print(f"{carid_WM},{tankid_WM}", file=sys.stderr, flush=True)      
