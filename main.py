@@ -2210,7 +2210,7 @@ def export(request: gr.Request, location, date):
         for img in images:
             file_url = f"{subfolder_url}{img}"
             
-            if not any(word in subfolder_url for word in tab_list_Export):
+            if not any(word in file_url for word in tab_list_Export):
                 continue
             
             if ("油車油錶前" or "油錶前") in img:
